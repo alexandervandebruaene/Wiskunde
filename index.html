@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wiskunde Olympiade training</title>
+<meta name="claude:search" content="Interactieve trainingsronde in de stijl van een wiskundeolympiade voor het eerste middelbaar: vijftien moeilijke vraagstukken over gehele getallen, decimale getallen, verzamelingen, hoeken en rechten. De leerling kiest een antwoord of typt een getal, kan een hint vragen en krijgt na elke vraag een uitgewerkte oplossing en punten. Donkerblauw met goud, één vraag per scherm, zoals een wedstrijdblad.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1124);--band:#141c3d;--gold:#f2b705;--ink:light-dark(#141c3d,#e9ecf8);--mute:light-dark(#5b6385,#9aa3c7);--card:light-dark(#f4f5fa,#161e3e);--line:light-dark(#d7dbea,#2b3563);--ok:light-dark(#0d8a55,#4bd896);--bad:light-dark(#c5303e,#ff7d88);--sel:light-dark(#2340b8,#8aa2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Lexend",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Archivo",system-ui,sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:#fff;padding:26px 16px 20px}
+header>div{max-width:860px;margin:auto;display:grid;gap:12px}
+header h1{font-size:clamp(32px,6vw,50px)}
+header h1 span{color:var(--gold)}
+header p{margin:0;opacity:.9;max-width:62ch}
+.top{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+.pts{font-family:"Archivo",sans-serif;font-stretch:112%;font-weight:800;font-size:40px;color:var(--gold);line-height:1}
+.pts small{font-size:18px;color:#fff;opacity:.8}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dots button{width:36px;height:36px;border-radius:50%;border:2px solid #ffffff55;background:transparent;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.dots button.cur{border-color:var(--gold);background:#ffffff1a}
+.dots button.ok{background:var(--ok);border-color:var(--ok);color:#06210f}
+.dots button.bad{background:var(--bad);border-color:var(--bad);color:#2a0509}
+</style>
+<header><div>
+<h1>Olympiade<span>training</span></h1>
+<p>15 moeilijke vraagstukken. Je hebt telkens één poging. Juist zonder hint: 5 punten. Juist met hint: 3 punten. Fout: 0 punten. Kladpapier mag!</p>
+<div class="top"><div class="pts" id="pts">0 <small>/ 75 punten</small></div><div class="dots" id="dots"></div></div>
+</div></header>
+<style>
+main{max-width:860px;margin:auto;padding:22px 16px 60px}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:15px;flex-wrap:wrap}
+.q h2{font-size:clamp(26px,4vw,34px);margin:6px 0 12px}
+.txt{font-size:19px;max-width:68ch}
+.txt p{margin:0 0 10px}
+.opts{display:grid;gap:8px;margin-top:16px}
+.opts button{display:flex;gap:14px;align-items:center;text-align:left;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;font-size:18px}
+.opts button b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line);font-size:15px}
+.opts button[aria-pressed=true]{border-color:var(--sel)}
+.opts button[aria-pressed=true] b{background:var(--sel);border-color:var(--sel);color:#fff}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.opts button:disabled{cursor:default}
+.open{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.open input{font-size:20px;width:9em;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.open input.ok{border-color:var(--ok)}.open input.bad{border-color:var(--bad)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.acts button{min-height:46px;padding:10px 20px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+.go{background:var(--band);color:#fff}
+:root[data-theme=dark] .go{background:var(--gold);color:#141c3d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .go{background:var(--gold);color:#141c3d}}
+.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)!important}
+.box{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--card);border-left:6px solid var(--gold)}
+.box.sol{border-left-color:var(--ok)}.box.sol.bad{border-left-color:var(--bad)}
+.box p{margin:4px 0}
+.nav{display:flex;justify-content:space-between;margin-top:28px;gap:10px}
+.nav button{min-height:46px;padding:10px 20px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+.end{text-align:center;padding:30px 10px}
+.end .big{font-family:"Archivo",sans-serif;font-stretch:112%;font-weight:800;font-size:72px;color:var(--gold);line-height:1}
+</style>
+<main id="main"></main>
+<script>
+{
+const Q=[
+{t:'Gehele getallen',q:['Hoeveel is −(−(−(−( … −(−7) … ))))?','In totaal staan er 2027 mintekens in de uitdrukking, het minteken vóór de 7 meegerekend.'],o:['−2027','−7','0','7','2027'],a:1,
+ h:'Twee mintekens heffen elkaar op: −(−a) = a. Is 2027 even of oneven?',
+ s:['Elk paar mintekens heft zich op. 2027 = 2 × 1013 + 1, dus er blijft één minteken over.','Antwoord: −7.']},
+{t:'Gehele getallen',q:['Vijf opeenvolgende gehele getallen hebben samen als som −35.','Wat is het grootste van die vijf getallen?'],o:['−9','−7','−5','5','7'],a:2,
+ h:'Het middelste getal is het gemiddelde: som gedeeld door 5.',
+ s:['Het middelste getal is −35 : 5 = −7.','De getallen zijn −9, −8, −7, −6, −5. Het grootste is −5 (niet −9: −5 ligt verder naar rechts op de getallenas).']},
+{t:'Gehele getallen',q:['Bereken: 1 − 2 + 3 − 4 + 5 − 6 + … + 99 − 100.'],o:['−100','−50','0','50','100'],a:1,
+ h:'Neem telkens twee getallen samen: (1 − 2) + (3 − 4) + …',
+ s:['Elk paar (1 − 2), (3 − 4), …, (99 − 100) geeft −1.','Er zijn 100 : 2 = 50 paren, dus de som is 50 × (−1) = −50.']},
+{t:'Gehele getallen',open:-9,q:['Lotte denkt aan een geheel getal. Ze telt er 15 bij en neemt dan het tegengestelde van de uitkomst.','Zo krijgt ze precies 3 meer dan haar oorspronkelijke getal. Aan welk getal dacht ze?'],
+ h:'Probeer een paar negatieve getallen uit, bijvoorbeeld −5 en −10. Wordt het verschil groter of kleiner?',
+ s:['Probeer −9: −9 + 15 = 6, het tegengestelde is −6, en −6 = −9 + 3. Klopt!','Met een vergelijking: −(x + 15) = x + 3, dus −x − 15 = x + 3, dus −18 = 2x en x = −9.']},
+{t:'Rechten en lijnstukken',q:['De punten A, B, C en D liggen in die volgorde op een rechte. Er geldt |AB| : |BC| : |CD| = 1 : 2 : 3 en |AD| = 18 cm.','M is het midden van [AC] en N is het midden van [BD]. Hoe lang is [MN]?'],o:['3 cm','4,5 cm','6 cm','7,5 cm','9 cm'],a:2,
+ h:'1 + 2 + 3 = 6 delen samen zijn 18 cm. Zet A bij 0 op een getallenas.',
+ s:['Eén deel is 18 : 6 = 3 cm. Op een getallenas: A = 0, B = 3, C = 9, D = 18.','M = (0 + 9) : 2 = 4,5 en N = (3 + 18) : 2 = 10,5. Dus |MN| = 10,5 − 4,5 = 6 cm.']},
+{t:'Decimale getallen',open:45,q:['Hoeveel getallen die je schrijft met precies twee cijfers na de komma (het laatste cijfer is dus geen 0) liggen strikt tussen 3,7 en 4,2?'],
+ h:'Tel eerst alle honderdsten van 3,71 tot en met 4,19. Schrap dan de getallen die op 0 eindigen.',
+ s:['Van 3,71 tot en met 4,19 zijn er 419 − 371 + 1 = 49 honderdsten.','Daarvan eindigen er 4 op een 0: 3,80, 3,90, 4,00 en 4,10. Die schrijf je met minder cijfers. 49 − 4 = 45.']},
+{t:'Verzamelingen',q:['A is de verzameling van de natuurlijke getallen kleiner dan 50 die deelbaar zijn door 3. B is de verzameling van de natuurlijke getallen kleiner dan 50 die deelbaar zijn door 4.','Hoeveel elementen heeft A \\ B?'],o:['11','12','13','16','17'],a:1,
+ h:'Vergeet 0 niet: 0 is een natuurlijk getal en is deelbaar door elk getal. Welke getallen zitten zowel in A als in B?',
+ s:['A = {0, 3, 6, …, 48}: dat zijn 17 getallen (0 meegeteld).','A ∩ B bevat de veelvouden van 12: 0, 12, 24, 36, 48. Dat zijn er 5.','A \\ B heeft dus 17 − 5 = 12 elementen.']},
+{t:'Hoeken',q:['Hoe groot is de kleinste hoek tussen de grote en de kleine wijzer van een klok om 10.20 uur?'],o:['140°','150°','160°','170°','180°'],a:3,
+ h:'De kleine wijzer staat niet precies op de 10! In 60 minuten draait hij 30°. Hoeveel is dat in 20 minuten?',
+ s:['De grote wijzer staat op de 4: dat is 4 × 30° = 120° na de 12.','De kleine wijzer staat 10 × 30° = 300° na de 12, plus 20 minuten: 20 × 0,5° = 10°. Samen 310°.','Het verschil is 310° − 120° = 190°. De kleinste hoek is 360° − 190° = 170°.']},
+{t:'Bissectrices',q:['AÔB = 40° en BÔC = 100° liggen naast elkaar (ze hebben alleen het been [OB gemeen). [OD is de bissectrice van AÔB, [OE is de bissectrice van BÔC en [OF is de bissectrice van DÔE.','Hoe groot is FÔB?'],o:['10°','15°','20°','25°','35°'],a:1,
+ h:'Leg [OA op 0° en meet alle halfrechten vanaf [OA: waar liggen [OB, [OC, [OD en [OE?',
+ s:['Vanaf [OA: [OB op 40°, [OC op 140°, [OD op 20° (helft van 40°) en [OE op 40° + 50° = 90°.','[OF ligt midden tussen 20° en 90°, dus op 55°.','FÔB = 55° − 40° = 15°.']},
+{t:'Verzamelingen',q:['Hoeveel deelverzamelingen van {1, 2, 3, 4} bevatten het element 1?','(De verzameling zelf telt ook mee.)'],o:['4','6','7','8','16'],a:3,
+ h:'Het element 1 zit er zeker in. Voor 2, 3 en 4 moet je telkens kiezen: wel of niet.',
+ s:['Voor elk van de elementen 2, 3 en 4 zijn er 2 keuzes: erin of niet.','Dat geeft 2 × 2 × 2 = 8 deelverzamelingen, van {1} tot {1, 2, 3, 4}.']},
+{t:'Verzamelingen',open:3,q:['In een klas van 30 leerlingen spelen er 18 voetbal, 13 bespelen een instrument en 10 tekenen graag.','7 leerlingen voetballen en bespelen een instrument, 5 voetballen en tekenen, 4 bespelen een instrument en tekenen. 2 leerlingen doen alle drie.','Hoeveel leerlingen doen geen van de drie?'],
+ h:'Teken een venndiagram met drie cirkels en vul het van binnen naar buiten in: begin met de 2 in het midden.',
+ s:['Midden: 2. Alleen voetbal en instrument: 7 − 2 = 5. Alleen voetbal en tekenen: 5 − 2 = 3. Alleen instrument en tekenen: 4 − 2 = 2.','Alleen voetbal: 18 − 5 − 3 − 2 = 8. Alleen instrument: 13 − 5 − 2 − 2 = 4. Alleen tekenen: 10 − 3 − 2 − 2 = 3.','Samen: 2 + 5 + 3 + 2 + 8 + 4 + 3 = 27. Geen van de drie: 30 − 27 = 3.']},
+{t:'Decimale getallen',open:57,q:['a en b zijn cijfers (0 tot en met 9).','Voor hoeveel paren (a, b) is 5,a7 > 5,4b waar?','(a = 4 en b = 2 is een ander paar dan a = 2 en b = 4.)'],
+ h:'Vergelijk eerst de tienden: wat als a groter is dan 4, gelijk aan 4 of kleiner dan 4?',
+ s:['a = 5, 6, 7, 8 of 9: dan is 5,a7 altijd groter, voor elke b. Dat zijn 5 × 10 = 50 paren.','a = 4: dan vergelijk je 7 met b. Dat lukt voor b = 0 tot en met 6: 7 paren.','a kleiner dan 4: nooit. Samen 50 + 7 = 57.']},
+{t:'Hoeken',q:['Vier verschillende rechten gaan door één punt O. Zo ontstaan acht halfrechten met beginpunt O.','Hoeveel hoeken kleiner dan 180° kun je aanwijzen waarvan beide benen zo\'n halfrechte zijn?'],o:['8','16','24','28','32'],a:2,
+ h:'Hoeveel paren van halfrechten kun je kiezen uit 8? Welke paren vormen een gestrekte hoek?',
+ s:['Elke halfrechte vormt met elk van de 7 andere een hoek: 8 × 7 : 2 = 28 paren (elk paar tel je anders twee keer).','Vier van die paren liggen op dezelfde rechte en vormen een gestrekte hoek van 180°. 28 − 4 = 24.']},
+{t:'Rechten',open:16,q:['Je tekent 7 punten. Precies 4 ervan liggen op één rechte. Van de andere punten liggen er nooit 3 op één rechte.','Hoeveel verschillende rechten gaan door minstens 2 van die punten?'],
+ h:'Als er nooit 3 punten op één rechte lagen: hoeveel rechten zou je dan hebben? Wat verandert er door die 4 punten op één rechte?',
+ s:['Zonder collineaire punten: elk punt met de 6 andere, 7 × 6 : 2 = 21 rechten.','Maar de 4 punten op één rechte geven niet 4 × 3 : 2 = 6 rechten, maar slechts 1. Er vallen er dus 5 weg.','21 − 5 = 16.']},
+{t:'Puzzel',q:['Je zet de getallen −4, −3, −2, −1, 0, 1, 2, 3 en 4 in een vierkant van 3 bij 3, elk getal één keer.','Elke rij, elke kolom en beide diagonalen hebben dezelfde som. Welk getal staat in het middelste vakje?'],o:['−4','−1','0','1','4'],a:2,
+ h:'Hoeveel is de som van alle 9 getallen? Wat is dan de som van één rij? Kijk daarna naar de vier lijnen door het middelste vakje.',
+ s:['Alle getallen samen: 0. Er zijn 3 rijen met dezelfde som, dus elke rij heeft som 0.','De middelste rij, de middelste kolom en de twee diagonalen gaan door het midden. Samen bevatten ze alle 9 getallen, en het midden telt 4 keer mee: 0 + 3 × midden = 4 × 0. Dus midden = 0.','Een voorbeeld: rij 1: 3, −4, 1; rij 2: −2, 0, 2; rij 3: −1, 4, −3.']}
+];
+const L='ABCDE';
+let st={cur:0,ans:{}};
+try{const s=JSON.parse(localStorage.getItem('olymp1')||'null');if(s&&s.ans)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem('olymp1',JSON.stringify(st))}catch(e){}};
+const num=s=>{s=String(s).trim().replace(/[−–]/g,'-').replace(/\s/g,'').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const main=document.getElementById('main'),dots=document.getElementById('dots'),pts=document.getElementById('pts');
+function score(){return Object.values(st.ans).reduce((a,x)=>a+(x.done&&x.ok?(x.hint?3:5):0),0)}
+function draw(){
+  pts.innerHTML=score()+' <small>/ 75 punten</small>';
+  dots.innerHTML=Q.map((q,i)=>{const a=st.ans[i]||{};return '<button type="button" data-go="'+i+'" class="'+(i===st.cur?'cur ':'')+(a.done?(a.ok?'ok':'bad'):'')+'" aria-label="vraag '+(i+1)+'">'+(i+1)+'</button>'}).join('')+'<button type="button" data-go="15" style="width:auto;border-radius:18px;padding:0 12px" class="'+(st.cur===15?'cur':'')+'">Uitslag</button>';
+  if(st.cur===15)return drawEnd();
+  const i=st.cur,q=Q[i],a=st.ans[i]||{};
+  let h='<div class="q"><div class="meta"><span>Vraag '+(i+1)+' van 15</span><span>'+q.t+'</span></div><h2>Vraag '+(i+1)+'</h2><div class="txt">'+q.q.map(p=>'<p>'+p+'</p>').join('')+'</div>';
+  if(q.o){h+='<div class="opts">'+q.o.map((o,k)=>{let c='';if(a.done){if(k===q.a)c='ok';else if(k===a.v)c='bad'}return '<button type="button" data-opt="'+k+'" aria-pressed="'+(a.v===k)+'" class="'+c+'"'+(a.done?' disabled':'')+'><b>'+L[k]+'</b>'+o+'</button>'}).join('')+'</div>'}
+  else h+='<div class="open"><label for="inp">Jouw antwoord:</label><input id="inp" type="text" inputmode="decimal" value="'+(a.v??'')+'"'+(a.done?' disabled class="'+(a.ok?'ok':'bad')+'"':'')+'></div>';
+  h+='<div class="acts">'+(a.done?'':'<button type="button" class="go" id="chk">Controleer</button>'+(a.hint?'':'<button type="button" class="alt" id="hint">Hint (je krijgt dan max. 3 punten)</button>'))+'</div>';
+  if(a.hint)h+='<div class="box"><p><b>Hint</b></p><p>'+q.h+'</p></div>';
+  if(a.done)h+='<div class="box sol'+(a.ok?'':' bad')+'"><p><b>'+(a.ok?'Juist! +'+(a.hint?3:5)+' punten':'Niet juist. Het juiste antwoord is '+(q.o?L[q.a]+': '+q.o[q.a]:q.open)+'.')+'</b></p>'+q.s.map(p=>'<p>'+p+'</p>').join('')+'</div>';
+  h+='<div class="nav"><button type="button" class="alt" data-go="'+(i-1)+'"'+(i===0?' disabled style="visibility:hidden"':'')+'>← Vorige</button><button type="button" class="go" data-go="'+(i+1)+'">'+(i===14?'Naar de uitslag →':'Volgende →')+'</button></div></div>';
+  main.innerHTML=h;
+  const inp=document.getElementById('inp');if(inp&&!a.done)inp.addEventListener('input',()=>{(st.ans[i]=st.ans[i]||{}).v=inp.value;save()});
+}
+function drawEnd(){
+  const s=score(),n=Object.values(st.ans).filter(x=>x.done).length,ok=Object.values(st.ans).filter(x=>x.done&&x.ok).length;
+  const msg=s>=60?'Olympiadeniveau! Dit is echt uitstekend.':s>=45?'Heel sterk. Bekijk de oplossingen van de vragen die rood zijn.':s>=30?'Goed bezig. Olympiadevragen zijn bedoeld om moeilijk te zijn.':'Lees de oplossingen rustig na en probeer de rode vragen later opnieuw.';
+  main.innerHTML='<div class="end"><p>Jouw score</p><div class="big">'+s+' / 75</div><p>'+ok+' van de 15 vragen juist'+(n<15?' ('+(15-n)+' nog niet beantwoord)':'')+'.</p><p><b>'+msg+'</b></p><div class="acts" style="justify-content:center"><button type="button" class="alt" data-go="0">Bekijk de vragen</button><button type="button" class="go" id="again">Opnieuw beginnen</button></div></div>';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const i=st.cur,a=st.ans[i]=st.ans[i]||{};
+  if(b.dataset.go!==undefined){const g=+b.dataset.go;if(g>=0&&g<=15){st.cur=g;save();draw();scrollTo({top:0})}return}
+  if(b.dataset.opt!==undefined){if(a.done)return;a.v=+b.dataset.opt;save();draw();return}
+  if(b.id==='hint'){a.hint=true;save();draw();return}
+  if(b.id==='chk'){const q=Q[i];
+    if(q.o){if(a.v===undefined)return;a.ok=a.v===q.a}
+    else{const x=num(a.v??'');if(isNaN(x)){document.getElementById('inp').focus();return}a.ok=x===q.open}
+    a.done=true;save();draw();return}
+  if(b.id==='again'){st={cur:0,ans:{}};save();draw()}
+});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Enter')document.getElementById('chk')?.click();return}
+  if(e.key==='ArrowRight'&&st.cur<15){st.cur++;save();draw()}if(e.key==='ArrowLeft'&&st.cur>0){st.cur--;save();draw()}});
+draw();
+}
+</script>
+</body></html>
