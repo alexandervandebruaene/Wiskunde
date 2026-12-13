@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wiskunde Olympiade voor volwassenen</title>
+<meta name="claude:search" content="Interactieve wiskundeolympiade voor volwassenen: vijftien moeilijke maar leuke vraagstukken over procenten, snelheid, meetkunde, getallen, kansen en logica. De leerling kiest een antwoord of typt een getal, kan een hint vragen en krijgt na elke vraag een uitgewerkte oplossing en punten. Donkerblauw met goud, één vraag per scherm, zoals een wedstrijdblad.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1124);--band:#1d3b2f;--gold:#f2b705;--ink:light-dark(#141c3d,#e9ecf8);--mute:light-dark(#5b6385,#9aa3c7);--card:light-dark(#f4f5fa,#161e3e);--line:light-dark(#d7dbea,#2b3563);--ok:light-dark(#0d8a55,#4bd896);--bad:light-dark(#c5303e,#ff7d88);--sel:light-dark(#2340b8,#8aa2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Lexend",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Archivo",system-ui,sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:#fff;padding:26px 16px 20px}
+header>div{max-width:860px;margin:auto;display:grid;gap:12px}
+header h1{font-size:clamp(32px,6vw,50px)}
+header h1 span{color:var(--gold)}
+header p{margin:0;opacity:.9;max-width:62ch}
+.top{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+.pts{font-family:"Archivo",sans-serif;font-stretch:112%;font-weight:800;font-size:40px;color:var(--gold);line-height:1}
+.pts small{font-size:18px;color:#fff;opacity:.8}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dots button{width:36px;height:36px;border-radius:50%;border:2px solid #ffffff55;background:transparent;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.dots button.cur{border-color:var(--gold);background:#ffffff1a}
+.dots button.ok{background:var(--ok);border-color:var(--ok);color:#06210f}
+.dots button.bad{background:var(--bad);border-color:var(--bad);color:#2a0509}
+</style>
+<header><div>
+<h1>Olympiade <span>voor volwassenen</span></h1>
+<p>15 vraagstukken die moeilijk zijn, maar leuk. Eén poging per vraag. Juist zonder hint: 5 punten, met hint: 3 punten, fout: 0. Een rekenmachine mag, maar is zelden nodig. Pas op voor het eerste antwoord dat in u opkomt!</p>
+<div class="top"><div class="pts" id="pts">0 <small>/ 75 punten</small></div><div class="dots" id="dots"></div></div>
+</div></header>
+<style>
+main{max-width:860px;margin:auto;padding:22px 16px 60px}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:15px;flex-wrap:wrap}
+.q h2{font-size:clamp(26px,4vw,34px);margin:6px 0 12px}
+.txt{font-size:19px;max-width:68ch}
+.txt p{margin:0 0 10px}
+.opts{display:grid;gap:8px;margin-top:16px}
+.opts button{display:flex;gap:14px;align-items:center;text-align:left;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;font-size:18px}
+.opts button b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line);font-size:15px}
+.opts button[aria-pressed=true]{border-color:var(--sel)}
+.opts button[aria-pressed=true] b{background:var(--sel);border-color:var(--sel);color:#fff}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.opts button:disabled{cursor:default}
+.open{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.open input{font-size:20px;width:9em;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.open input.ok{border-color:var(--ok)}.open input.bad{border-color:var(--bad)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.acts button{min-height:46px;padding:10px 20px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+.go{background:var(--band);color:#fff}
+:root[data-theme=dark] .go{background:var(--gold);color:#141c3d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .go{background:var(--gold);color:#141c3d}}
+.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)!important}
+.box{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--card);border-left:6px solid var(--gold)}
+.box.sol{border-left-color:var(--ok)}.box.sol.bad{border-left-color:var(--bad)}
+.box p{margin:4px 0}
+.nav{display:flex;justify-content:space-between;margin-top:28px;gap:10px}
+.nav button{min-height:46px;padding:10px 20px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+.end{text-align:center;padding:30px 10px}
+.end .big{font-family:"Archivo",sans-serif;font-stretch:112%;font-weight:800;font-size:72px;color:var(--gold);line-height:1}
+</style>
+<main id="main"></main>
+<script>
+{
+const Q=[
+{t:'Opwarmer',q:['Een fles wijn en een kurk kosten samen € 21. De fles kost € 20 meer dan de kurk.','Hoeveel kost de kurk?'],o:['€ 0,50','€ 1','€ 1,50','€ 2','€ 10,50'],a:0,
+ h:'Is het € 1? Dan kost de fles € 21, en samen € 22. Noem de prijs van de kurk k: dan kost de fles k + 20.',
+ s:['De kurk kost k en de fles k + 20. Samen: 2k + 20 = 21, dus k = 0,50.','Controle: kurk € 0,50 en fles € 20,50. Samen € 21, en het verschil is € 20. (€ 1 is het bekende instinctieve, maar foute antwoord.)']},
+{t:'Procenten',q:['Een winkel verhoogt de prijs van een fiets met 25 %. Een maand later krijg je op die nieuwe prijs 20 % korting.','Hoeveel betaal je in vergelijking met de oorspronkelijke prijs?'],o:['5 % minder','2 % minder','precies evenveel','2 % meer','5 % meer'],a:2,
+ h:'Neem een concrete prijs, bijvoorbeeld € 100, en reken beide stappen na.',
+ s:['€ 100 + 25 % = € 125. Dan 20 % korting: € 125 × 0,8 = € 100.','In het algemeen: 1,25 × 0,80 = 1,00. Precies evenveel.']},
+{t:'Snelheid',q:['U rijdt naar de kust aan gemiddeld 60 km/h en langs dezelfde weg terug aan gemiddeld 90 km/h.','Wat is uw gemiddelde snelheid voor de hele rit?'],o:['70 km/h','72 km/h','75 km/h','78 km/h','Hangt af van de afstand'],a:1,
+ h:'Het is niet (60 + 90) : 2. U rijdt langer aan 60 km/h dan aan 90 km/h. Kies een handige afstand, bijvoorbeeld 180 km.',
+ s:['Stel de afstand is 180 km. Heen: 180 : 60 = 3 uur. Terug: 180 : 90 = 2 uur.','Totaal: 360 km in 5 uur, dus 72 km/h. Voor elke andere afstand komt hetzelfde uit (het harmonisch gemiddelde).']},
+{t:'Meetkunde',q:['Een touw ligt strak rond de evenaar (ongeveer 40 000 km). U maakt het touw precies 1 meter langer en tilt het overal even hoog op, zodat het weer strak rond de aarde ligt.','Hoe hoog hangt het touw dan ongeveer boven de grond?'],o:['0,16 mm','1,6 mm','16 cm','1,6 m','16 m'],a:2,
+ h:'De omtrek van een cirkel is 2π × straal. Hoeveel verandert de straal als de omtrek 1 m groter wordt? Heeft de straal van de aarde daar iets mee te maken?',
+ s:['Omtrek = 2πr. Als de omtrek 1 m groter wordt, wordt de straal 1 : (2π) ≈ 0,159 m groter.','Dat is ongeveer 16 cm, en het hangt helemaal niet af van de grootte van de aarde. Rond een tennisbal zou het ook 16 cm zijn.']},
+{t:'Getallen',open:10000,q:['Bereken de som van alle oneven getallen van 1 tot en met 199.','1 + 3 + 5 + … + 197 + 199 = ?'],
+ h:'1 = 1, 1 + 3 = 4, 1 + 3 + 5 = 9, 1 + 3 + 5 + 7 = 16 … Ziet u het patroon? Hoeveel oneven getallen zijn er tot 199?',
+ s:['De som van de eerste n oneven getallen is n². Van 1 tot 199 zijn er 100 oneven getallen.','Dus 100² = 10 000. (Ook zo: koppel 1 + 199, 3 + 197, …: 50 paren van 200.)']},
+{t:'Tellen',open:12,q:['Op een feest geeft iedereen elke andere aanwezige precies één keer een hand. In totaal worden er 66 handen gegeven.','Hoeveel mensen zijn er op het feest?'],
+ h:'Met n mensen geeft iedereen n − 1 handen, maar elke handdruk tel je dan twee keer.',
+ s:['Het aantal handdrukken is n × (n − 1) : 2.','n × (n − 1) = 132 = 12 × 11, dus n = 12.']},
+{t:'Klok',q:['Hoe vaak staan de grote en de kleine wijzer van een klok precies op elkaar in één etmaal (van middernacht tot de volgende middernacht, middernacht één keer meegeteld)?'],o:['12','22','23','24','48'],a:1,
+ h:'Tussen 11 en 1 uur gebeurt het maar één keer, om 12 uur. Hoe vaak haalt de grote wijzer de kleine in tijdens 12 uur?',
+ s:['De grote wijzer draait 12 keer rond in 12 uur, de kleine 1 keer. De grote wijzer haalt de kleine dus 12 − 1 = 11 keer in per 12 uur.','In 24 uur is dat 22 keer: om ongeveer 0.00, 1.05, 2.11, … , 10.54 en daarna opnieuw vanaf 12.00.']},
+{t:'Logica',open:16,q:['In een donkere lade liggen 10 zwarte, 8 witte en 6 blauwe sokken door elkaar. U ziet niets.','Hoeveel sokken moet u minstens uitnemen om er zeker van te zijn dat u twee zwarte sokken hebt?'],
+ h:'Denk aan het slechtst mogelijke scenario: welke sokken pakt u eerst als het pech blijft?',
+ s:['In het slechtste geval neemt u eerst alle 8 witte en alle 6 blauwe sokken: 14 sokken zonder één zwarte.','Daarna nog 2 zwarte. Samen 8 + 6 + 2 = 16.']},
+{t:'Getallen',q:['Wat is het laatste cijfer van 7²⁰²⁶?'],o:['1','3','5','7','9'],a:4,
+ h:'Bekijk de laatste cijfers van 7¹, 7², 7³, 7⁴, 7⁵, … Ziet u een cyclus?',
+ s:['De laatste cijfers zijn 7, 9, 3, 1, 7, 9, 3, 1, …: een cyclus van 4.','2026 = 4 × 506 + 2, dus 7²⁰²⁶ eindigt zoals 7²: op 9.']},
+{t:'Meetkunde',q:['In een vierkant tekent u de grootste cirkel die erin past. In die cirkel tekent u het grootste vierkant dat erin past.','Welk deel van de oppervlakte van het grote vierkant is het kleine vierkant?'],o:['1/4','1/3','1/2','2/3','π/4'],a:2,
+ h:'Draai het kleine vierkant in gedachten 45°: de hoekpunten raken de middens van de zijden van het grote vierkant.',
+ s:['De hoekpunten van het kleine vierkant liggen op de middens van de zijden van het grote vierkant.','Trek de diagonalen van het kleine vierkant: het grote vierkant bestaat uit 8 gelijke driehoekjes, het kleine uit 4. Dus de helft.']},
+{t:'Leeftijden',open:36,q:['"Ik ben nu twee keer zo oud als u was toen ik zo oud was als u nu bent. Samen zijn we 63 jaar."','Hoe oud is de spreker?'],
+ h:'Het leeftijdsverschil blijft altijd hetzelfde. Noem dat verschil v. Hoe oud was u, v jaar geleden?',
+ s:['Spreker x, u y, verschil v = x − y. v jaar geleden was de spreker y en was u y − v.','x = 2(y − v) = 2(2y − x), dus 3x = 4y. Met x + y = 63: y = 27 en x = 36.','Controle: 9 jaar geleden was de spreker 27 en u 18. 36 = 2 × 18.']},
+{t:'Kansen',q:['U gooit twee eerlijke dobbelstenen. Iemand kijkt en zegt: "Er ligt minstens één zes."','Hoe groot is de kans dat de som van de ogen 7 is?'],o:['1/6','1/11','2/11','1/3','2/12'],a:2,
+ h:'Schrijf alle worpen met minstens één zes op: (6,1), (6,2), …, (1,6), (2,6), … Hoeveel zijn er? Pas op dat u (6,6) niet dubbel telt.',
+ s:['Worpen met minstens één zes: 6 + 6 − 1 = 11 (de worp (6,6) maar één keer).','Daarvan geven (1,6) en (6,1) som 7. Kans = 2/11.']},
+{t:'Getallen',open:301,q:['Een dorpsfanfare wil op rijen marcheren. Met rijen van 2, 3, 4, 5 of 6 blijft er telkens precies één muzikant over. Met rijen van 7 gaat het perfect op.','Wat is het kleinste mogelijke aantal muzikanten?'],
+ h:'Als er telkens één overblijft, dan is (aantal − 1) deelbaar door 2, 3, 4, 5 en 6. Wat is het kleinste gemeenschappelijk veelvoud daarvan?',
+ s:['Aantal − 1 is een veelvoud van kgv(2, 3, 4, 5, 6) = 60. Mogelijk: 61, 121, 181, 241, 301, …','Het eerste veelvoud van 7 in die rij is 301 = 7 × 43.']},
+{t:'Logica',open:10,q:['Een gang heeft 100 gesloten kluisjes, genummerd 1 tot 100. Persoon 1 opent ze allemaal. Persoon 2 verandert elk 2de kluisje (open wordt dicht, dicht wordt open). Persoon 3 verandert elk 3de kluisje, en zo verder tot persoon 100.','Hoeveel kluisjes staan op het einde open?'],
+ h:'Kluisje n wordt veranderd door elke persoon wiens nummer een deler is van n. Welke getallen hebben een oneven aantal delers?',
+ s:['Een kluisje staat open als het een oneven aantal keer veranderd werd, dus als het nummer een oneven aantal delers heeft.','Delers komen in paren (bv. 3 × 4 = 12), behalve bij kwadraten (bv. 6 × 6 = 36). Alleen kwadraten hebben een oneven aantal delers.','Kwadraten tot 100: 1, 4, 9, …, 100. Dat zijn er 10.']},
+{t:'Kansen',q:['In een spelshow staat achter één van drie deuren een auto, achter de andere twee een geit. U kiest deur 1. De presentator, die weet waar de auto staat, opent deur 3: een geit. Hij vraagt of u wilt wisselen naar deur 2.','Hoe groot is uw kans op de auto als u wisselt?'],o:['1/3','1/2','2/3','3/4','Wisselen maakt niets uit'],a:2,
+ h:'Hoe groot was de kans dat uw eerste keuze juist was? Verandert die kans doordat de presentator (die alles weet) een geit toont?',
+ s:['Uw eerste keuze is juist met kans 1/3. Die kans verandert niet: de presentator kan altijd een geit tonen.','In de andere 2/3 van de gevallen staat de auto achter een andere deur. Omdat de presentator de geit wegneemt, staat de auto dan altijd achter de deur waar u naartoe wisselt. Wisselen wint dus met kans 2/3 (het bekende Monty Hall-probleem).']}
+];
+
+const L='ABCDE';
+let st={cur:0,ans:{}};
+try{const s=JSON.parse(localStorage.getItem('olympVolw')||'null');if(s&&s.ans)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem('olympVolw',JSON.stringify(st))}catch(e){}};
+const num=s=>{s=String(s).trim().replace(/[−–]/g,'-').replace(/\s/g,'');if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');s=s.replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const main=document.getElementById('main'),dots=document.getElementById('dots'),pts=document.getElementById('pts');
+function score(){return Object.values(st.ans).reduce((a,x)=>a+(x.done&&x.ok?(x.hint?3:5):0),0)}
+function draw(){
+  pts.innerHTML=score()+' <small>/ 75 punten</small>';
+  dots.innerHTML=Q.map((q,i)=>{const a=st.ans[i]||{};return '<button type="button" data-go="'+i+'" class="'+(i===st.cur?'cur ':'')+(a.done?(a.ok?'ok':'bad'):'')+'" aria-label="vraag '+(i+1)+'">'+(i+1)+'</button>'}).join('')+'<button type="button" data-go="15" style="width:auto;border-radius:18px;padding:0 12px" class="'+(st.cur===15?'cur':'')+'">Uitslag</button>';
+  if(st.cur===15)return drawEnd();
+  const i=st.cur,q=Q[i],a=st.ans[i]||{};
+  let h='<div class="q"><div class="meta"><span>Vraag '+(i+1)+' van 15</span><span>'+q.t+'</span></div><h2>Vraag '+(i+1)+'</h2><div class="txt">'+q.q.map(p=>'<p>'+p+'</p>').join('')+'</div>';
+  if(q.o){h+='<div class="opts">'+q.o.map((o,k)=>{let c='';if(a.done){if(k===q.a)c='ok';else if(k===a.v)c='bad'}return '<button type="button" data-opt="'+k+'" aria-pressed="'+(a.v===k)+'" class="'+c+'"'+(a.done?' disabled':'')+'><b>'+L[k]+'</b>'+o+'</button>'}).join('')+'</div>'}
+  else h+='<div class="open"><label for="inp">Uw antwoord:</label><input id="inp" type="text" inputmode="decimal" value="'+(a.v??'')+'"'+(a.done?' disabled class="'+(a.ok?'ok':'bad')+'"':'')+'></div>';
+  h+='<div class="acts">'+(a.done?'':'<button type="button" class="go" id="chk">Controleer</button>'+(a.hint?'':'<button type="button" class="alt" id="hint">Hint (dan max. 3 punten)</button>'))+'</div>';
+  if(a.hint)h+='<div class="box"><p><b>Hint</b></p><p>'+q.h+'</p></div>';
+  if(a.done)h+='<div class="box sol'+(a.ok?'':' bad')+'"><p><b>'+(a.ok?'Juist! +'+(a.hint?3:5)+' punten':'Niet juist. Het juiste antwoord is '+(q.o?L[q.a]+': '+q.o[q.a]:q.open)+'.')+'</b></p>'+q.s.map(p=>'<p>'+p+'</p>').join('')+'</div>';
+  h+='<div class="nav"><button type="button" class="alt" data-go="'+(i-1)+'"'+(i===0?' disabled style="visibility:hidden"':'')+'>← Vorige</button><button type="button" class="go" data-go="'+(i+1)+'">'+(i===14?'Naar de uitslag →':'Volgende →')+'</button></div></div>';
+  main.innerHTML=h;
+  const inp=document.getElementById('inp');if(inp&&!a.done)inp.addEventListener('input',()=>{(st.ans[i]=st.ans[i]||{}).v=inp.value;save()});
+}
+function drawEnd(){
+  const s=score(),n=Object.values(st.ans).filter(x=>x.done).length,ok=Object.values(st.ans).filter(x=>x.done&&x.ok).length;
+  const msg=s>=60?'Indrukwekkend! U laat zich niet foppen.':s>=45?'Heel sterk. Bekijk de oplossingen van de rode vragen: daar zit telkens een mooi idee achter.':s>=30?'Mooi resultaat. Deze vragen zijn gemaakt om intuïtie op het verkeerde been te zetten.':'Lees de oplossingen rustig na. Veel van deze vragen foppen ook wiskundigen de eerste keer.';
+  main.innerHTML='<div class="end"><p>Uw score</p><div class="big">'+s+' / 75</div><p>'+ok+' van de 15 vragen juist'+(n<15?' ('+(15-n)+' nog niet beantwoord)':'')+'.</p><p><b>'+msg+'</b></p><div class="acts" style="justify-content:center"><button type="button" class="alt" data-go="0">Bekijk de vragen</button><button type="button" class="go" id="again">Opnieuw beginnen</button></div></div>';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const i=st.cur,a=st.ans[i]=st.ans[i]||{};
+  if(b.dataset.go!==undefined){const g=+b.dataset.go;if(g>=0&&g<=15){st.cur=g;save();draw();scrollTo({top:0})}return}
+  if(b.dataset.opt!==undefined){if(a.done)return;a.v=+b.dataset.opt;save();draw();return}
+  if(b.id==='hint'){a.hint=true;save();draw();return}
+  if(b.id==='chk'){const q=Q[i];
+    if(q.o){if(a.v===undefined)return;a.ok=a.v===q.a}
+    else{const x=num(a.v??'');if(isNaN(x)){document.getElementById('inp').focus();return}a.ok=x===q.open}
+    a.done=true;save();draw();return}
+  if(b.id==='again'){st={cur:0,ans:{}};save();draw()}
+});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Enter')document.getElementById('chk')?.click();return}
+  if(e.key==='ArrowRight'&&st.cur<15){st.cur++;save();draw()}if(e.key==='ArrowLeft'&&st.cur>0){st.cur--;save();draw()}});
+draw();
+}
+</script>
+</body></html>

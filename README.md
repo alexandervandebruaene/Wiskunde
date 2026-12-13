@@ -1,5 +1,6 @@
 # Wiskunde
 
-Olympiadetraining wiskunde (1e middelbaar): 15 moeilijke vraagstukken, interactief.
+Interactieve wiskundeolympiades (elk 15 vragen, met hints en uitgewerkte oplossingen):
 
-Online: https://alexandervandebruaene.github.io/Wiskunde/
+- Olympiadetraining, 1e middelbaar: https://alexandervandebruaene.github.io/Wiskunde/
+- Olympiade voor volwassenen: https://alexandervandebruaene.github.io/Wiskunde/volwassenen/
