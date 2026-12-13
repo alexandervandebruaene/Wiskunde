@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math Olympiad for adults</title>
+<meta name="claude:search" content="Interactive math olympiad for adults: fifteen hard but fun problems on percentages, speed, geometry, numbers, probability and logic. The player picks an answer or types a number, can ask for a hint, and gets a worked solution and points after every question. Dark green with gold, one question per screen, like a competition sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1124);--band:#1d3b2f;--gold:#f2b705;--ink:light-dark(#141c3d,#e9ecf8);--mute:light-dark(#5b6385,#9aa3c7);--card:light-dark(#f4f5fa,#161e3e);--line:light-dark(#d7dbea,#2b3563);--ok:light-dark(#0d8a55,#4bd896);--bad:light-dark(#c5303e,#ff7d88);--sel:light-dark(#2340b8,#8aa2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Lexend",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Archivo",system-ui,sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:#fff;padding:26px 16px 20px}
+header>div{max-width:860px;margin:auto;display:grid;gap:12px}
+header h1{font-size:clamp(32px,6vw,50px)}
+header h1 span{color:var(--gold)}
+header p{margin:0;opacity:.9;max-width:62ch}
+.top{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+.pts{font-family:"Archivo",sans-serif;font-stretch:112%;font-weight:800;font-size:40px;color:var(--gold);line-height:1}
+.pts small{font-size:18px;color:#fff;opacity:.8}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dots button{width:36px;height:36px;border-radius:50%;border:2px solid #ffffff55;background:transparent;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.dots button.cur{border-color:var(--gold);background:#ffffff1a}
+.dots button.ok{background:var(--ok);border-color:var(--ok);color:#06210f}
+.dots button.bad{background:var(--bad);border-color:var(--bad);color:#2a0509}
+</style>
+<header><div>
+<h1>Math Olympiad <span>for adults</span></h1>
+<p>15 problems that are hard, but fun. One attempt per question. Correct without a hint: 5 points, with a hint: 3 points, wrong: 0. A calculator is allowed but rarely needed. Beware of the first answer that comes to mind!</p>
+<div class="top"><div class="pts" id="pts">0 <small>/ 75 points</small></div><div class="dots" id="dots"></div></div>
+</div></header>
+<style>
+main{max-width:860px;margin:auto;padding:22px 16px 60px}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:15px;flex-wrap:wrap}
+.q h2{font-size:clamp(26px,4vw,34px);margin:6px 0 12px}
+.txt{font-size:19px;max-width:68ch}
+.txt p{margin:0 0 10px}
+.opts{display:grid;gap:8px;margin-top:16px}
+.opts button{display:flex;gap:14px;align-items:center;text-align:left;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;font-size:18px}
+.opts button b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line);font-size:15px}
+.opts button[aria-pressed=true]{border-color:var(--sel)}
+.opts button[aria-pressed=true] b{background:var(--sel);border-color:var(--sel);color:#fff}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.opts button:disabled{cursor:default}
+.open{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.open input{font-size:20px;width:9em;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.open input.ok{border-color:var(--ok)}.open input.bad{border-color:var(--bad)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.acts button{min-height:46px;padding:10px 20px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+.go{background:var(--band);color:#fff}
+:root[data-theme=dark] .go{background:var(--gold);color:#141c3d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .go{background:var(--gold);color:#141c3d}}
+.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)!important}
+.box{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--card);border-left:6px solid var(--gold)}
+.box.sol{border-left-color:var(--ok)}.box.sol.bad{border-left-color:var(--bad)}
+.box p{margin:4px 0}
+.nav{display:flex;justify-content:space-between;margin-top:28px;gap:10px}
+.nav button{min-height:46px;padding:10px 20px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+.end{text-align:center;padding:30px 10px}
+.end .big{font-family:"Archivo",sans-serif;font-stretch:112%;font-weight:800;font-size:72px;color:var(--gold);line-height:1}
+</style>
+<main id="main"></main>
+<script>
+{
+const Q=[
+{t:'Warm-up',q:['A bottle of wine and a cork cost €21 together. The bottle costs €20 more than the cork.','How much does the cork cost?'],o:['€0.50','€1','€1.50','€2','€10.50'],a:0,
+ h:'Is it €1? Then the bottle costs €21, and the two together €22. Call the price of the cork c: the bottle then costs c + 20.',
+ s:['The cork costs c and the bottle c + 20. Together: 2c + 20 = 21, so c = 0.50.','Check: cork €0.50, bottle €20.50. Together €21, and the difference is €20. (€1 is the well-known gut answer, and it is wrong.)']},
+{t:'Percentages',q:['A shop raises the price of a bicycle by 25%. A month later you get 20% off that new price.','How much do you pay compared with the original price?'],o:['5% less','2% less','exactly the same','2% more','5% more'],a:2,
+ h:'Pick a concrete price, say €100, and work through both steps.',
+ s:['€100 + 25% = €125. Then 20% off: €125 × 0.8 = €100.','In general: 1.25 × 0.80 = 1.00. Exactly the same.']},
+{t:'Speed',q:['You drive to the coast at an average of 60 km/h and back along the same road at an average of 90 km/h.','What is your average speed for the whole round trip?'],o:['70 km/h','72 km/h','75 km/h','78 km/h','It depends on the distance'],a:1,
+ h:'It is not (60 + 90) ÷ 2: you spend longer driving at 60 km/h than at 90 km/h. Pick a convenient distance, for example 180 km.',
+ s:['Say the distance is 180 km. Out: 180 ÷ 60 = 3 hours. Back: 180 ÷ 90 = 2 hours.','Total: 360 km in 5 hours, so 72 km/h. Any other distance gives the same result (the harmonic mean).']},
+{t:'Geometry',q:['A rope lies tight around the equator (about 40,000 km). You make the rope exactly 1 metre longer and lift it to the same height all the way round, so that it is tight again.','Roughly how high above the ground is the rope now?'],o:['0.16 mm','1.6 mm','16 cm','1.6 m','16 m'],a:2,
+ h:'The circumference of a circle is 2π × radius. How much does the radius change when the circumference grows by 1 m? Does the size of the Earth matter?',
+ s:['Circumference = 2πr. If the circumference grows by 1 m, the radius grows by 1 ÷ (2π) ≈ 0.159 m.','That is about 16 cm, and it does not depend on the size of the Earth at all. Around a tennis ball it would also be 16 cm.']},
+{t:'Numbers',open:10000,q:['Add up all the odd numbers from 1 to 199.','1 + 3 + 5 + … + 197 + 199 = ?'],
+ h:'1 = 1, 1 + 3 = 4, 1 + 3 + 5 = 9, 1 + 3 + 5 + 7 = 16 … Do you see the pattern? How many odd numbers are there up to 199?',
+ s:['The sum of the first n odd numbers is n². From 1 to 199 there are 100 odd numbers.','So 100² = 10,000. (Or pair them up: 1 + 199, 3 + 197, …: 50 pairs of 200.)']},
+{t:'Counting',open:12,q:['At a party everyone shakes hands exactly once with every other guest. In total, 66 handshakes take place.','How many people are at the party?'],
+ h:'With n people, each person shakes n − 1 hands, but that way you count every handshake twice.',
+ s:['The number of handshakes is n × (n − 1) ÷ 2.','n × (n − 1) = 132 = 12 × 11, so n = 12.']},
+{t:'Clock',q:['How many times are the hour hand and the minute hand of a clock exactly on top of each other in one full day (from midnight to the next midnight, counting midnight once)?'],o:['12','22','23','24','48'],a:1,
+ h:'Between 11 and 1 o\'clock it happens only once, at 12. How many times does the minute hand overtake the hour hand in 12 hours?',
+ s:['In 12 hours the minute hand goes round 12 times and the hour hand once. So the minute hand overtakes the hour hand 12 − 1 = 11 times every 12 hours.','In 24 hours that is 22 times: at about 0:00, 1:05, 2:11, … , 10:54, and again from 12:00.']},
+{t:'Logic',open:16,q:['A dark drawer holds 10 black, 8 white and 6 blue socks, all mixed up. You cannot see a thing.','What is the smallest number of socks you must take out to be certain of having two black socks?'],
+ h:'Think of the worst possible case: which socks do you draw first if your luck keeps running out?',
+ s:['In the worst case you first draw all 8 white and all 6 blue socks: 14 socks without a single black one.','Then 2 more black ones. Total: 8 + 6 + 2 = 16.']},
+{t:'Numbers',q:['What is the last digit of 7²⁰²⁶?'],o:['1','3','5','7','9'],a:4,
+ h:'Look at the last digits of 7¹, 7², 7³, 7⁴, 7⁵, … Do you see a cycle?',
+ s:['The last digits are 7, 9, 3, 1, 7, 9, 3, 1, …: a cycle of 4.','2026 = 4 × 506 + 2, so 7²⁰²⁶ ends the same way as 7²: in 9.']},
+{t:'Geometry',q:['Inside a square you draw the largest circle that fits. Inside that circle you draw the largest square that fits.','What fraction of the area of the large square is the small square?'],o:['1/4','1/3','1/2','2/3','π/4'],a:2,
+ h:'Turn the small square 45° in your mind: its corners touch the midpoints of the sides of the large square.',
+ s:['The corners of the small square sit at the midpoints of the sides of the large square.','Draw the diagonals of the small square: the large square splits into 8 equal triangles, the small square into 4. So it is half.']},
+{t:'Ages',open:36,q:['"I am now twice as old as you were when I was as old as you are now. Together we are 63."','How old is the speaker?'],
+ h:'The age difference never changes. Call it d. How old were you d years ago?',
+ s:['Speaker x, you y, difference d = x − y. d years ago the speaker was y and you were y − d.','x = 2(y − d) = 2(2y − x), so 3x = 4y. With x + y = 63: y = 27 and x = 36.','Check: 9 years ago the speaker was 27 and you were 18. 36 = 2 × 18.']},
+{t:'Probability',q:['You roll two fair dice. Someone looks and says: "There is at least one six."','What is the probability that the total is 7?'],o:['1/6','1/11','2/11','1/3','2/12'],a:2,
+ h:'Write down every roll with at least one six: (6,1), (6,2), …, (1,6), (2,6), … How many are there? Be careful not to count (6,6) twice.',
+ s:['Rolls with at least one six: 6 + 6 − 1 = 11 (the roll (6,6) counted once).','Of those, (1,6) and (6,1) give a total of 7. Probability = 2/11.']},
+{t:'Numbers',open:301,q:['A village brass band wants to march in rows. In rows of 2, 3, 4, 5 or 6 there is always exactly one musician left over. In rows of 7 it works out perfectly.','What is the smallest possible number of musicians?'],
+ h:'If one is always left over, then (number − 1) is divisible by 2, 3, 4, 5 and 6. What is their least common multiple?',
+ s:['Number − 1 is a multiple of lcm(2, 3, 4, 5, 6) = 60. Possible: 61, 121, 181, 241, 301, …','The first multiple of 7 in that list is 301 = 7 × 43.']},
+{t:'Logic',open:10,q:['A corridor has 100 closed lockers, numbered 1 to 100. Person 1 opens all of them. Person 2 toggles every 2nd locker (open becomes closed, closed becomes open). Person 3 toggles every 3rd locker, and so on up to person 100.','How many lockers are open at the end?'],
+ h:'Locker n is toggled by every person whose number divides n. Which numbers have an odd number of divisors?',
+ s:['A locker is open if it was toggled an odd number of times, so if its number has an odd number of divisors.','Divisors come in pairs (e.g. 3 × 4 = 12), except for perfect squares (e.g. 6 × 6 = 36). Only squares have an odd number of divisors.','Squares up to 100: 1, 4, 9, …, 100. There are 10 of them.']},
+{t:'Probability',q:['In a game show, a car is behind one of three doors and a goat behind each of the other two. You pick door 1. The host, who knows where the car is, opens door 3: a goat. He asks whether you want to switch to door 2.','What is your chance of winning the car if you switch?'],o:['1/3','1/2','2/3','3/4','Switching makes no difference'],a:2,
+ h:'What was the chance that your first choice was right? Does that chance change because the host (who knows everything) shows you a goat?',
+ s:['Your first choice is right with probability 1/3. That does not change: the host can always show a goat.','In the other 2/3 of cases the car is behind another door. Because the host removes the goat, the car is then always behind the door you switch to. Switching wins with probability 2/3 (the famous Monty Hall problem).']}
+];
+const L='ABCDE';
+let st={cur:0,ans:{}};
+try{const s=JSON.parse(localStorage.getItem('olympAdultsEN')||'null');if(s&&s.ans)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem('olympAdultsEN',JSON.stringify(st))}catch(e){}};
+const num=s=>{s=String(s).trim().replace(/[−–]/g,'-').replace(/\s/g,'');if(/^-?\d{1,3}([.,]\d{3})+$/.test(s))s=s.replace(/[.,]/g,'');s=s.replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const main=document.getElementById('main'),dots=document.getElementById('dots'),pts=document.getElementById('pts');
+function score(){return Object.values(st.ans).reduce((a,x)=>a+(x.done&&x.ok?(x.hint?3:5):0),0)}
+function draw(){
+  pts.innerHTML=score()+' <small>/ 75 points</small>';
+  dots.innerHTML=Q.map((q,i)=>{const a=st.ans[i]||{};return '<button type="button" data-go="'+i+'" class="'+(i===st.cur?'cur ':'')+(a.done?(a.ok?'ok':'bad'):'')+'" aria-label="question '+(i+1)+'">'+(i+1)+'</button>'}).join('')+'<button type="button" data-go="15" style="width:auto;border-radius:18px;padding:0 12px" class="'+(st.cur===15?'cur':'')+'">Results</button>';
+  if(st.cur===15)return drawEnd();
+  const i=st.cur,q=Q[i],a=st.ans[i]||{};
+  let h='<div class="q"><div class="meta"><span>Question '+(i+1)+' of 15</span><span>'+q.t+'</span></div><h2>Question '+(i+1)+'</h2><div class="txt">'+q.q.map(p=>'<p>'+p+'</p>').join('')+'</div>';
+  if(q.o){h+='<div class="opts">'+q.o.map((o,k)=>{let c='';if(a.done){if(k===q.a)c='ok';else if(k===a.v)c='bad'}return '<button type="button" data-opt="'+k+'" aria-pressed="'+(a.v===k)+'" class="'+c+'"'+(a.done?' disabled':'')+'><b>'+L[k]+'</b>'+o+'</button>'}).join('')+'</div>'}
+  else h+='<div class="open"><label for="inp">Your answer:</label><input id="inp" type="text" inputmode="decimal" value="'+(a.v??'')+'"'+(a.done?' disabled class="'+(a.ok?'ok':'bad')+'"':'')+'></div>';
+  h+='<div class="acts">'+(a.done?'':'<button type="button" class="go" id="chk">Check</button>'+(a.hint?'':'<button type="button" class="alt" id="hint">Hint (max. 3 points then)</button>'))+'</div>';
+  if(a.hint)h+='<div class="box"><p><b>Hint</b></p><p>'+q.h+'</p></div>';
+  if(a.done)h+='<div class="box sol'+(a.ok?'':' bad')+'"><p><b>'+(a.ok?'Correct! +'+(a.hint?3:5)+' points':'Not quite. The correct answer is '+(q.o?L[q.a]+': '+q.o[q.a]:q.open)+'.')+'</b></p>'+q.s.map(p=>'<p>'+p+'</p>').join('')+'</div>';
+  h+='<div class="nav"><button type="button" class="alt" data-go="'+(i-1)+'"'+(i===0?' disabled style="visibility:hidden"':'')+'>← Previous</button><button type="button" class="go" data-go="'+(i+1)+'">'+(i===14?'See results →':'Next →')+'</button></div></div>';
+  main.innerHTML=h;
+  const inp=document.getElementById('inp');if(inp&&!a.done)inp.addEventListener('input',()=>{(st.ans[i]=st.ans[i]||{}).v=inp.value;save()});
+}
+function drawEnd(){
+  const s=score(),n=Object.values(st.ans).filter(x=>x.done).length,ok=Object.values(st.ans).filter(x=>x.done&&x.ok).length;
+  const msg=s>=60?'Impressive! You are not easily fooled.':s>=45?'Very strong. Have a look at the solutions to the red questions: each hides a neat idea.':s>=30?'Nice result. These questions are designed to trip up intuition.':'Read the solutions at your leisure. Many of these questions fool mathematicians the first time too.';
+  main.innerHTML='<div class="end"><p>Your score</p><div class="big">'+s+' / 75</div><p>'+ok+' of 15 questions correct'+(n<15?' ('+(15-n)+' not yet answered)':'')+'.</p><p><b>'+msg+'</b></p><div class="acts" style="justify-content:center"><button type="button" class="alt" data-go="0">Review the questions</button><button type="button" class="go" id="again">Start again</button></div></div>';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const i=st.cur,a=st.ans[i]=st.ans[i]||{};
+  if(b.dataset.go!==undefined){const g=+b.dataset.go;if(g>=0&&g<=15){st.cur=g;save();draw();scrollTo({top:0})}return}
+  if(b.dataset.opt!==undefined){if(a.done)return;a.v=+b.dataset.opt;save();draw();return}
+  if(b.id==='hint'){a.hint=true;save();draw();return}
+  if(b.id==='chk'){const q=Q[i];
+    if(q.o){if(a.v===undefined)return;a.ok=a.v===q.a}
+    else{const x=num(a.v??'');if(isNaN(x)){document.getElementById('inp').focus();return}a.ok=x===q.open}
+    a.done=true;save();draw();return}
+  if(b.id==='again'){st={cur:0,ans:{}};save();draw()}
+});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Enter')document.getElementById('chk')?.click();return}
+  if(e.key==='ArrowRight'&&st.cur<15){st.cur++;save();draw()}if(e.key==='ArrowLeft'&&st.cur>0){st.cur--;save();draw()}});
+draw();
+}
+</script>
+</body></html>
