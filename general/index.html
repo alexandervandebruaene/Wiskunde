@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz voor volwassenen</title>
+<meta name="claude:search" content="Interactieve quiz voor volwassenen: achttien middelmatig tot moeilijke vragen over NBA in de jaren 90, het Romeinse en Griekse rijk, geneeskunde, muziek uit de jaren 90, Belgische politiek en algemene kennis. De leerling kiest een antwoord of typt een getal, kan een hint vragen en krijgt na elke vraag een uitgewerkte oplossing en punten. Donkerblauw met goud, één vraag per scherm, zoals een wedstrijdblad.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1124);--band:#4a1e2c;--gold:#f2b705;--ink:light-dark(#141c3d,#e9ecf8);--mute:light-dark(#5b6385,#9aa3c7);--card:light-dark(#f4f5fa,#161e3e);--line:light-dark(#d7dbea,#2b3563);--ok:light-dark(#0d8a55,#4bd896);--bad:light-dark(#c5303e,#ff7d88);--sel:light-dark(#2340b8,#8aa2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Lexend",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Archivo",system-ui,sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:#fff;padding:26px 16px 20px}
+header>div{max-width:860px;margin:auto;display:grid;gap:12px}
+header h1{font-size:clamp(32px,6vw,50px)}
+header h1 span{color:var(--gold)}
+header p{margin:0;opacity:.9;max-width:62ch}
+.top{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+.pts{font-family:"Archivo",sans-serif;font-stretch:112%;font-weight:800;font-size:40px;color:var(--gold);line-height:1}
+.pts small{font-size:18px;color:#fff;opacity:.8}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dots button{width:36px;height:36px;border-radius:50%;border:2px solid #ffffff55;background:transparent;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.dots button.cur{border-color:var(--gold);background:#ffffff1a}
+.dots button.ok{background:var(--ok);border-color:var(--ok);color:#06210f}
+.dots button.bad{background:var(--bad);border-color:var(--bad);color:#2a0509}
+</style>
+<header><div>
+<h1>Quiz <span>voor volwassenen</span></h1>
+<p>18 vragen over zes onderwerpen: NBA in de jaren 90, Romeinen en Grieken, geneeskunde, muziek uit de jaren 90, Belgische politiek en algemene kennis. Eén poging per vraag. Juist zonder hint: 5 punten, met hint: 3 punten, fout: 0. Niet googelen!</p>
+<div class="top"><div class="pts" id="pts">0 <small>/ 90 punten</small></div><div class="dots" id="dots"></div></div>
+</div></header>
+<style>
+main{max-width:860px;margin:auto;padding:22px 16px 60px}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:15px;flex-wrap:wrap}
+.q h2{font-size:clamp(26px,4vw,34px);margin:6px 0 12px}
+.txt{font-size:19px;max-width:68ch}
+.txt p{margin:0 0 10px}
+.opts{display:grid;gap:8px;margin-top:16px}
+.opts button{display:flex;gap:14px;align-items:center;text-align:left;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;font-size:18px}
+.opts button b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line);font-size:15px}
+.opts button[aria-pressed=true]{border-color:var(--sel)}
+.opts button[aria-pressed=true] b{background:var(--sel);border-color:var(--sel);color:#fff}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.opts button:disabled{cursor:default}
+.open{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.open input{font-size:20px;width:9em;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.open input.ok{border-color:var(--ok)}.open input.bad{border-color:var(--bad)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.acts button{min-height:46px;padding:10px 20px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+.go{background:var(--band);color:#fff}
+:root[data-theme=dark] .go{background:var(--gold);color:#141c3d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .go{background:var(--gold);color:#141c3d}}
+.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)!important}
+.box{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--card);border-left:6px solid var(--gold)}
+.box.sol{border-left-color:var(--ok)}.box.sol.bad{border-left-color:var(--bad)}
+.box p{margin:4px 0}
+.nav{display:flex;justify-content:space-between;margin-top:28px;gap:10px}
+.nav button{min-height:46px;padding:10px 20px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+.end{text-align:center;padding:30px 10px}
+.end .big{font-family:"Archivo",sans-serif;font-stretch:112%;font-weight:800;font-size:72px;color:var(--gold);line-height:1}
+</style>
+<main id="main"></main>
+<script>
+{
+const Q=[
+{t:'NBA jaren 90',q:['Tegen welke ploeg wonnen de Chicago Bulls de NBA-finale van 1993, hun derde titel op rij?'],o:['Portland Trail Blazers','Phoenix Suns','Seattle SuperSonics','Utah Jazz'],a:1,
+ h:'De MVP van dat seizoen speelde bij de tegenstander: Charles Barkley.',
+ s:['De Bulls versloegen de Phoenix Suns van Charles Barkley (4–2). Portland was de tegenstander in 1992, Seattle in 1996 en Utah in 1997 en 1998.']},
+{t:'NBA jaren 90',q:['Welke ploeg won de NBA-titel in zowel 1994 als 1995, de jaren waarin Michael Jordan (grotendeels) honkbal speelde?'],o:['New York Knicks','Orlando Magic','Houston Rockets','San Antonio Spurs'],a:2,
+ h:'Hun center was de Nigeriaanse "Dream".',
+ s:['De Houston Rockets van Hakeem "The Dream" Olajuwon. In 1994 versloegen ze de Knicks, in 1995 de Orlando Magic van Shaquille O\'Neal.']},
+{t:'NBA jaren 90',q:['Kobe Bryant speelde zijn hele carrière bij de Los Angeles Lakers. Welke ploeg koos hem in 1996 in de draft?'],o:['Los Angeles Lakers','Charlotte Hornets','Philadelphia 76ers','Vancouver Grizzlies'],a:1,
+ h:'Het was een ruil: de Lakers gaven er hun center Vlade Divac voor weg.',
+ s:['Kobe werd als 13e gekozen door de Charlotte Hornets en meteen geruild naar de Lakers in ruil voor Vlade Divac.']},
+{t:'Romeinen & Grieken',q:['Welke Romeinse keizer liet vanaf 122 n.Chr. een muur bouwen dwars door Noord-Engeland?'],o:['Augustus','Trajanus','Hadrianus','Marcus Aurelius'],a:2,
+ h:'De muur draagt nog altijd zijn naam.',
+ s:['De Muur van Hadrianus. Iets noordelijker liet zijn opvolger Antoninus Pius later de Antonijnse Muur bouwen.']},
+{t:'Romeinen & Grieken',q:['In welke zeeslag (31 v.Chr.) versloeg Octavianus, de latere keizer Augustus, de vloot van Marcus Antonius en Cleopatra?'],o:['Salamis','Actium','Cannae','Zama'],a:1,
+ h:'De slag vond plaats voor de westkust van Griekenland.',
+ s:['De slag bij Actium. Salamis (480 v.Chr.) was een Grieks-Perzische zeeslag; Cannae en Zama waren landslagen tegen Hannibal.']},
+{t:'Romeinen & Grieken',q:['Wie was de persoonlijke leraar van de jonge Alexander de Grote?'],o:['Plato','Socrates','Aristoteles','Pythagoras'],a:2,
+ h:'Zijn eigen leraar was Plato.',
+ s:['Aristoteles onderwees Alexander vanaf ongeveer 343 v.Chr. in Macedonië. Socrates was de leraar van Plato, en Plato die van Aristoteles.']},
+{t:'Geneeskunde',q:['Welke factor telt NIET mee in de CHA₂DS₂-VASc-score voor het tromboembolisch risico bij voorkamerfibrillatie?'],o:['Diabetes','Hartfalen','Roken','Vrouwelijk geslacht','Vaatlijden'],a:2,
+ h:'Overloop de letters: C, H, A₂, D, S₂, V, A, Sc.',
+ s:['Congestief hartfalen, Hypertensie, Age ≥ 75 (2 p.), Diabetes, Stroke/TIA (2 p.), Vaatlijden, Age 65–74, Sex category (vrouw). Roken zit er niet in.']},
+{t:'Geneeskunde',q:['Welke elektrolytstoornis geeft typisch hoge, spitse T-golven op het ECG?'],o:['Hypokaliëmie','Hyperkaliëmie','Hypocalciëmie','Hypomagnesiëmie'],a:1,
+ h:'Bij de omgekeerde stoornis zie je net afgeplatte T-golven en U-golven.',
+ s:['Hyperkaliëmie: spitse T-golven, later verbreed QRS en sinusgolfpatroon. Hypokaliëmie geeft afgeplatte T-golven en U-golven, hypocalciëmie een verlengd QT.']},
+{t:'Geneeskunde',q:['Een tekort aan welke vitamine veroorzaakt pellagra, met de klassieke "drie D\'s": dermatitis, diarree en dementie?'],o:['Vitamine B1 (thiamine)','Vitamine B3 (niacine)','Vitamine B12 (cobalamine)','Vitamine C'],a:1,
+ h:'Het komt vooral voor bij een dieet dat bijna volledig uit maïs bestaat.',
+ s:['Niacine (vitamine B3). Een vierde D is dood (death). Thiaminetekort geeft beriberi en Wernicke, vitamine C-tekort scheurbuik.']},
+{t:'Muziek jaren 90',q:['Welke Belgische band scoorde in 1994 met "Suds & Soda"?'],o:['Soulwax','Hooverphonic','dEUS','K\'s Choice'],a:2,
+ h:'Een Antwerpse band rond Tom Barman.',
+ s:['dEUS, van het debuutalbum "Worst Case Scenario" (1994).']},
+{t:'Muziek jaren 90',q:['Op welk album van Oasis staat "Wonderwall"?'],o:['Definitely Maybe','(What\'s the Story) Morning Glory?','Be Here Now','Standing on the Shoulder of Giants'],a:1,
+ h:'Het tweede album, uit 1995, met ook "Don\'t Look Back in Anger".',
+ s:['"(What\'s the Story) Morning Glory?" uit 1995. "Definitely Maybe" was het debuut (1994), "Be Here Now" volgde in 1997.']},
+{t:'Muziek jaren 90',q:['"Nothing Compares 2 U" werd in 1990 een wereldhit voor Sinéad O\'Connor. Wie schreef het nummer oorspronkelijk?'],o:['Prince','George Michael','Bono','Kate Bush'],a:0,
+ h:'Hij schreef het in de jaren 80 voor zijn zijproject The Family.',
+ s:['Prince schreef het in 1985 voor The Family. De versie van Sinéad O\'Connor stond in 1990 in tal van landen op nummer 1.']},
+{t:'Belgische politiek',q:['Welke premier leidde de regering toen in 1999, vlak voor de verkiezingen, de dioxinecrisis uitbrak?'],o:['Wilfried Martens','Jean-Luc Dehaene','Guy Verhofstadt','Mark Eyskens'],a:1,
+ h:'Hij was premier sinds 1992 en kreeg de bijnaam "de loodgieter".',
+ s:['Jean-Luc Dehaene (CVP). Na de verkiezingen van 13 juni 1999 belandden de christendemocraten voor het eerst in meer dan 40 jaar in de oppositie en volgde de paars-groene regering-Verhofstadt I.']},
+{t:'Belgische politiek',q:['In welk jaar werd in artikel 1 van de Grondwet opgenomen dat "België een federale Staat is, samengesteld uit de gemeenschappen en de gewesten"?'],o:['1970','1980','1988','1993'],a:3,
+ h:'Het gebeurde na het Sint-Michielsakkoord van eind september 1992.',
+ s:['In 1993, bij de vierde staatshervorming die volgde op het Sint-Michielsakkoord. De eerdere hervormingen (1970, 1980, 1988) maakten België al geleidelijk federaal, maar 1993 legde het vast in artikel 1.']},
+{t:'Belgische politiek',q:['Wie werd in oktober 2019 de eerste vrouwelijke premier van België?'],o:['Laurette Onkelinx','Sophie Wilmès','Annemie Turtelboom','Joëlle Milquet'],a:1,
+ h:'Ze volgde Charles Michel op toen die voorzitter van de Europese Raad werd.',
+ s:['Sophie Wilmès (MR). Ze leidde eerst een regering van lopende zaken en daarna de coronaregering Wilmès II, tot de regering-De Croo in oktober 2020.']},
+{t:'Algemene kennis',q:['Welk land heeft, overzeese gebieden meegerekend, de meeste tijdzones?'],o:['Rusland','Verenigde Staten','Frankrijk','Verenigd Koninkrijk','China'],a:2,
+ h:'Denk aan eilanden in de Stille Oceaan, de Indische Oceaan en de Caraïben.',
+ s:['Frankrijk: 12 tijdzones (13 als je Antarctica meetelt), dankzij gebieden als Frans-Polynesië, Réunion, Guadeloupe en Nieuw-Caledonië. Rusland heeft er 11.']},
+{t:'Algemene kennis',q:['Welk land heeft als enige een nationale vlag die niet rechthoekig (of vierkant) is?'],o:['Zwitserland','Nepal','Bhutan','Vaticaanstad'],a:1,
+ h:'De vlag bestaat uit twee gestapelde driehoeken.',
+ s:['Nepal: twee rode driehoekige wimpels met een blauwe rand, met een maan en een zon. Zwitserland en Vaticaanstad hebben een vierkante vlag.']},
+{t:'Algemene kennis',q:['Hoeveel harten heeft een octopus?'],o:['1','2','3','4'],a:2,
+ h:'Twee ervan pompen bloed alleen door de kieuwen.',
+ s:['Drie: twee kieuwharten en één systemisch hart. Het systemische hart stopt even met kloppen wanneer de octopus zwemt.']}
+];
+const L='ABCDE';const NQ=Q.length;
+{let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;Q.forEach(q=>{if(!q.o)return;const ix=q.o.map((_,k)=>k);for(let k=ix.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[ix[k],ix[j]]=[ix[j],ix[k]]}const o=ix.map(k=>q.o[k]);q.a=ix.indexOf(q.a);q.o=o})}
+let st={cur:0,ans:{}};
+try{const s=JSON.parse(localStorage.getItem('quizVolw')||'null');if(s&&s.ans)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem('quizVolw',JSON.stringify(st))}catch(e){}};
+const num=s=>{s=String(s).trim().replace(/[−–]/g,'-').replace(/\s/g,'');if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');s=s.replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const main=document.getElementById('main'),dots=document.getElementById('dots'),pts=document.getElementById('pts');
+function score(){return Object.values(st.ans).reduce((a,x)=>a+(x.done&&x.ok?(x.hint?3:5):0),0)}
+function draw(){
+  pts.innerHTML=score()+' <small>/ '+(5*NQ)+' punten</small>';
+  dots.innerHTML=Q.map((q,i)=>{const a=st.ans[i]||{};return '<button type="button" data-go="'+i+'" class="'+(i===st.cur?'cur ':'')+(a.done?(a.ok?'ok':'bad'):'')+'" aria-label="vraag '+(i+1)+'">'+(i+1)+'</button>'}).join('')+'<button type="button" data-go="'+NQ+'" style="width:auto;border-radius:18px;padding:0 12px" class="'+(st.cur===NQ?'cur':'')+'">Uitslag</button>';
+  if(st.cur===NQ)return drawEnd();
+  const i=st.cur,q=Q[i],a=st.ans[i]||{};
+  let h='<div class="q"><div class="meta"><span>Vraag '+(i+1)+' van '+NQ+'</span><span>'+q.t+'</span></div><h2>Vraag '+(i+1)+'</h2><div class="txt">'+q.q.map(p=>'<p>'+p+'</p>').join('')+'</div>';
+  if(q.o){h+='<div class="opts">'+q.o.map((o,k)=>{let c='';if(a.done){if(k===q.a)c='ok';else if(k===a.v)c='bad'}return '<button type="button" data-opt="'+k+'" aria-pressed="'+(a.v===k)+'" class="'+c+'"'+(a.done?' disabled':'')+'><b>'+L[k]+'</b>'+o+'</button>'}).join('')+'</div>'}
+  else h+='<div class="open"><label for="inp">Uw antwoord:</label><input id="inp" type="text" inputmode="decimal" value="'+(a.v??'')+'"'+(a.done?' disabled class="'+(a.ok?'ok':'bad')+'"':'')+'></div>';
+  h+='<div class="acts">'+(a.done?'':'<button type="button" class="go" id="chk">Controleer</button>'+(a.hint?'':'<button type="button" class="alt" id="hint">Hint (dan max. 3 punten)</button>'))+'</div>';
+  if(a.hint)h+='<div class="box"><p><b>Hint</b></p><p>'+q.h+'</p></div>';
+  if(a.done)h+='<div class="box sol'+(a.ok?'':' bad')+'"><p><b>'+(a.ok?'Juist! +'+(a.hint?3:5)+' punten':'Niet juist. Het juiste antwoord is '+(q.o?L[q.a]+': '+q.o[q.a]:q.open)+'.')+'</b></p>'+q.s.map(p=>'<p>'+p+'</p>').join('')+'</div>';
+  h+='<div class="nav"><button type="button" class="alt" data-go="'+(i-1)+'"'+(i===0?' disabled style="visibility:hidden"':'')+'>← Vorige</button><button type="button" class="go" data-go="'+(i+1)+'">'+(i===NQ-1?'Naar de uitslag →':'Volgende →')+'</button></div></div>';
+  main.innerHTML=h;
+  const inp=document.getElementById('inp');if(inp&&!a.done)inp.addEventListener('input',()=>{(st.ans[i]=st.ans[i]||{}).v=inp.value;save()});
+}
+function drawEnd(){
+  const s=score(),n=Object.values(st.ans).filter(x=>x.done).length,ok=Object.values(st.ans).filter(x=>x.done&&x.ok).length;
+  const msg=s>=75?'Indrukwekkend! Quizkampioen.':s>=55?'Heel sterk. Er zitten een paar echte strikvragen tussen.':s>=35?'Mooi resultaat. Bekijk de uitleg bij de rode vragen.':'Lees de uitleg rustig na: volgende keer weet u het wel.';
+  main.innerHTML='<div class="end"><p>Uw score</p><div class="big">'+s+' / '+(5*NQ)+'</div><p>'+ok+' van de '+NQ+' vragen juist'+(n<NQ?' ('+(NQ-n)+' nog niet beantwoord)':'')+'.</p><p><b>'+msg+'</b></p><div class="acts" style="justify-content:center"><button type="button" class="alt" data-go="0">Bekijk de vragen</button><button type="button" class="go" id="again">Opnieuw beginnen</button></div></div>';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const i=st.cur,a=st.ans[i]=st.ans[i]||{};
+  if(b.dataset.go!==undefined){const g=+b.dataset.go;if(g>=0&&g<=NQ){st.cur=g;save();draw();scrollTo({top:0})}return}
+  if(b.dataset.opt!==undefined){if(a.done)return;a.v=+b.dataset.opt;save();draw();return}
+  if(b.id==='hint'){a.hint=true;save();draw();return}
+  if(b.id==='chk'){const q=Q[i];
+    if(q.o){if(a.v===undefined)return;a.ok=a.v===q.a}
+    else{const x=num(a.v??'');if(isNaN(x)){document.getElementById('inp').focus();return}a.ok=x===q.open}
+    a.done=true;save();draw();return}
+  if(b.id==='again'){st={cur:0,ans:{}};save();draw()}
+});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Enter')document.getElementById('chk')?.click();return}
+  if(e.key==='ArrowRight'&&st.cur<NQ){st.cur++;save();draw()}if(e.key==='ArrowLeft'&&st.cur>0){st.cur--;save();draw()}});
+draw();
+}
+</script>
+</body></html>
