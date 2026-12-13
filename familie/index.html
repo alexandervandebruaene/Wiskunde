@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Familiequiz</title><meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="Interactieve familiequiz met grappige vragen over de familie-WhatsAppgroep, met hints en uitleg na elke vraag. De leerling kiest een antwoord of typt een getal, kan een hint vragen en krijgt na elke vraag een uitgewerkte oplossing en punten. Donkerblauw met goud, één vraag per scherm, zoals een wedstrijdblad.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1124);--band:#0f4c5c;--gold:#f2b705;--ink:light-dark(#141c3d,#e9ecf8);--mute:light-dark(#5b6385,#9aa3c7);--card:light-dark(#f4f5fa,#161e3e);--line:light-dark(#d7dbea,#2b3563);--ok:light-dark(#0d8a55,#4bd896);--bad:light-dark(#c5303e,#ff7d88);--sel:light-dark(#2340b8,#8aa2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Lexend",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Archivo",system-ui,sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:#fff;padding:26px 16px 20px}
+header>div{max-width:860px;margin:auto;display:grid;gap:12px}
+header h1{font-size:clamp(32px,6vw,50px)}
+header h1 span{color:var(--gold)}
+header p{margin:0;opacity:.9;max-width:62ch}
+.top{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+.pts{font-family:"Archivo",sans-serif;font-stretch:112%;font-weight:800;font-size:40px;color:var(--gold);line-height:1}
+.pts small{font-size:18px;color:#fff;opacity:.8}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dots button{width:36px;height:36px;border-radius:50%;border:2px solid #ffffff55;background:transparent;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.dots button.cur{border-color:var(--gold);background:#ffffff1a}
+.dots button.ok{background:var(--ok);border-color:var(--ok);color:#06210f}
+.dots button.bad{background:var(--bad);border-color:var(--bad);color:#2a0509}
+</style>
+<header><div>
+<h1>De grote <span>familiequiz</span></h1>
+<p>Hoe goed volg jij de familie-WhatsApp? 28 vragen over Oma, Opa, Phyline, Flor, Alex, DaHae, Niko, Sam en Teoh. Eén poging per vraag. Juist zonder hint: 5 punten, met hint: 3 punten. Niet terugscrollen in de chat!</p>
+<div class="top"><div class="pts" id="pts">0 <small>/ 140 punten</small></div><div class="dots" id="dots"></div></div>
+</div></header>
+<style>
+main{max-width:860px;margin:auto;padding:22px 16px 60px}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:15px;flex-wrap:wrap}
+.q h2{font-size:clamp(26px,4vw,34px);margin:6px 0 12px}
+.txt{font-size:19px;max-width:68ch}
+.txt p{margin:0 0 10px}
+.opts{display:grid;gap:8px;margin-top:16px}
+.opts button{display:flex;gap:14px;align-items:center;text-align:left;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;font-size:18px}
+.opts button b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line);font-size:15px}
+.opts button[aria-pressed=true]{border-color:var(--sel)}
+.opts button[aria-pressed=true] b{background:var(--sel);border-color:var(--sel);color:#fff}
+.opts button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opts button.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.opts button:disabled{cursor:default}
+.open{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.open input{font-size:20px;width:9em;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.open input.ok{border-color:var(--ok)}.open input.bad{border-color:var(--bad)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.acts button{min-height:46px;padding:10px 20px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+.go{background:var(--band);color:#fff}
+:root[data-theme=dark] .go{background:var(--gold);color:#141c3d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .go{background:var(--gold);color:#141c3d}}
+.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)!important}
+.box{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--card);border-left:6px solid var(--gold)}
+.box.sol{border-left-color:var(--ok)}.box.sol.bad{border-left-color:var(--bad)}
+.box p{margin:4px 0}
+.nav{display:flex;justify-content:space-between;margin-top:28px;gap:10px}
+.nav button{min-height:46px;padding:10px 20px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+.end{text-align:center;padding:30px 10px}
+.end .big{font-family:"Archivo",sans-serif;font-stretch:112%;font-weight:800;font-size:72px;color:var(--gold);line-height:1}
+</style>
+<main id="main"></main>
+<script>
+{
+const Q=[
+{t:'De groep in cijfers',q:['Wie stuurde sinds januari 2025 de meeste berichten in de groep?'],o:['Oma','Flor','Phyline','DaHae'],a:0,
+ h:'Deze persoon stuurde meer berichten dan Flor en Phyline samen.',
+ s:['Oma, met ruim 2200 berichten. Flor en Phyline volgen elk met ongeveer 1000, DaHae met ruim 800 en Alex met ruim 700.']},
+{t:'De groep in cijfers',q:['Hoeveel foto\'s stuurde Oma ongeveer in de groep?'],o:['Zo\'n 160','Zo\'n 460','Zo\'n 1160','Zo\'n 2160'],a:2,
+ h:'Reken op een reis met tien foto\'s per hotelkamer, maaltijd en tempel.',
+ s:['Meer dan 1100 foto\'s: van de Taj Mahal tot kamelenvlees met hummus. Het hele gezin samen haalt dat niet.']},
+{t:'Oma',q:['Oma kondigde aan: "We maken groene sirp." Wat bedoelde ze?'],o:['Siroop met munt','Soep','Een groene cocktail','Een Koreaans gerecht'],a:1,
+ h:'Alex vroeg ook al "Groene sirp?". Oma\'s antwoord: "… manneke toch."',
+ s:['Soep! "Soep manneke toch. Allemaal hartverzakking."']},
+{t:'Oma',q:['Oma raakte op een ochtend vast in de lift aan zee. Hoe lang zat ze er al in toen ze het in de groep meldde?'],o:['Vijf minuten','Drie kwartier','Drie uur','Een hele nacht'],a:1,
+ h:'Om 8 uur in de lift, om half één thuis. Phyline noemde het "een familietrek".',
+ s:['Drie kwartier. En daarna nog het verhaal van de trolley die bij de politie belandde …']},
+{t:'Oma',q:['De auto zei: "Onmiddellijk opladen." Oma negeerde dat. Tot hoeveel procent reed ze de batterij leeg, volgens Opa?'],o:['20 %','10 %','5 %','2 %'],a:3,
+ h:'Opa verklaarde later: "Mama dacht 20, maar het waren km."',
+ s:['2 %. "Uw moeder rijdt tot 2 %."']},
+{t:'Oma & Opa',q:['Naar welk land reisden Oma en Opa NIET in deze chat?'],o:['Laos','Oman','Albanië','Japan'],a:3,
+ h:'In Japan kwam wel iemand anders uit de groep een pyjama kopen.',
+ s:['Japan. Oma en Opa trokken onder meer naar India, Jordanië, China, Oman, Laos, Thailand, Albanië, Portugal en de Caraïben. Naar Japan ging DaHae met de kinderen.']},
+{t:'Oma',q:['Wat at Oma als voorgerecht in China, op de avond van Phyline\'s 40ste verjaardag?'],o:['Eendenbek','Kwal','Slangensoep','Kippenpootjes'],a:1,
+ h:'Flor reageerde met zeven vraagtekens.',
+ s:['Kwal, in sojasaus. Flor: "Kwal???????"']},
+{t:'Opa',q:['Sennah las dat nonkel Niko een basketbalcarrière had en vroeg: "Was hij geen voetballer?" Welke sport beoefende Niko vooral, volgens Opa?'],o:['Zaalvoetbal','Tribunevoetbal','Tafelvoetbal','Strandvoetbal'],a:1,
+ h:'Het gebeurt zittend, met een pint.',
+ s:['"Vooral tribunevoetbal." – Opa']},
+{t:'Opa',q:['Alex postte zijn chocomousse "from scratch". Welke vraag stelde Opa daarop?'],o:['"Hoeveel eieren?"','"Wat is scratch?"','"Is dat van Delhaize?"','"Mag ik proeven?"'],a:1,
+ h:'Het antwoord van Alex was: "Vanaf de bloem."',
+ s:['"Wat is scratch?" Alex legde uit: "Vanaf de bloem."']},
+{t:'Opa',q:['Opa stond op een avond buitengesloten, terwijl Oma thuis was maar haar telefoon op stil stond. Langs waar raakte het nieuws uiteindelijk bij Oma?'],o:['Via de buren','Via de politie','Via WhatsApp, helemaal tot in New York','Via een spraakbericht op de voicemail'],a:2,
+ h:'Flor zat die avond net in een hotel op 50th Avenue.',
+ s:['Via de familie-WhatsApp, terwijl Flor en Niko in New York zaten. Opa: "Het was dus via WhatsAppje tot in Amerika." DaHae vatte het samen: "Komedie centraal hier."']},
+{t:'Phyline',q:['Phyline vraagt wat de familie op kerstdag wil eten. Flor antwoordt binnen de minuut. Wat is Phyline\'s conclusie?'],o:['"Flor heeft altijd honger"','"Als t voor te eten is, antwoord je wel snel"','"Eindelijk iemand die leest"','"Flor kookt dit jaar"'],a:1,
+ h:'Flor verdedigde zich: het was "teamvergadering".',
+ s:['"Als t voor te eten is, antwoord je wel snel e 😂😂"']},
+{t:'Phyline',q:['Welk advies gaf Phyline aan Alex, en dat zelfs twee keer?'],o:['"Je moet je scheren"','"Neem eens vakantie"','"Koop een grotere pyjama"','"Lees eens een boek"'],a:0,
+ h:'Een keer na zijn terugkeer uit Toronto, een keer bij een foto van een avondmatch.',
+ s:['"Je moet je scheren." DaHae voegde er de eerste keer aan toe: "Hij was vroeger zo knap 🥴"']},
+{t:'Phyline',q:['Phyline haalde haar nieuwe auto op. Hoe reageerde Oma?'],o:['"Trump has arrived"','"Wat een schip"','"Is dat een tank?"','"Mag ik eens rijden?"'],a:0,
+ h:'Niko noemde hem "The beast". Oma zocht het in de politiek.',
+ s:['"Trump has arrived 😂". Niko: "Jawadde! The beast 😉"']},
+{t:'Flor',q:['Na de wiskundeolympiades van Alex vatte Flor de wiskundige familieleden samen in één woord. Welk?'],o:['Nerds','Zweters','Genieën','Dokters'],a:1,
+ h:'Ze verontschuldigde zich meteen: "K ben een driller… sorry."',
+ s:['"Ma echt! Jullie zijn ZWETERS. 😜😜" (en zelf: "K ben een driller… sorry")']},
+{t:'Flor',q:['Wie wenste Teoh in december 2025 als eerste een dag te vroeg een gelukkige verjaardag?'],o:['Oma','Flor','Phyline','Niko'],a:1,
+ h:'Opa deed mee en verklaarde achteraf: "Ik volgde de massa."',
+ s:['Flor, op 12 december. DaHae: "Het is morgen 🤣". Flor: "Ik dacht dat we de 13e waren vandaag." Een dag later: "2e poging…"']},
+{t:'Flor',q:['Welke trouwverjaardag vierden Oma en Opa in september 2025, wat ze zelf vergeten waren tot Flor eraan herinnerde?'],o:['40 jaar','45 jaar','50 jaar','35 jaar'],a:1,
+ h:'Opa googelde het: saffier, blauw, "loyaliteit en toewijding".',
+ s:['45 jaar. Oma: "Ah juist ja. Vergeten. Oeps. Dat heb je na al die jaren 😂"']},
+{t:'Alex',q:['De vlucht naar Jordanië had twee uur vertraging. Waar wilde Alex volgens DaHae dan nog snel even langs?'],o:['De bakker','De carwash','Het ziekenhuis','De Pokémon-winkel'],a:1,
+ h:'Opa: "Hopelijk geen lange rij, want 5 uur is vlug voorbij."',
+ s:['De carwash. DaHae: "We gaan niet hoor."']},
+{t:'Alex',q:['Alex vroeg in Barcelona welke drie gebouwen op zijn foto stonden. DaHae antwoordde "Gaudi". Hoeveel scoorde ze volgens Alex?'],o:['0 op 3','1 op 3','2 op 3','3 op 3'],a:1,
+ h:'Alex: "Is allemaal Gaudí, meisje."',
+ s:['1 op 3 (de Sagrada Família). Flor wist ze alle drie: Sagrada Família, Casa Batlló en Casa Milà. Bron: "Google 🫣".']},
+{t:'Alex',q:['Wat bracht Alex mee uit Japan, volgens DaHae?'],o:['Een samoeraizwaard','Een pyjama: de grootste maat, maar toch te kort','Een kimono voor Oma','Twintig Pokémonkaarten'],a:1,
+ h:'Het probleem zat in de pijpen.',
+ s:['Een Japanse pyjama, "de grootste maat maar toch kort 😂".']},
+{t:'DaHae',q:['Opa vroeg waarom Alex en DaHae nog geen kat hebben. Wat was DaHae\'s antwoord?'],o:['"Ik ben allergisch"','"Geen dieren in huis, het is al moeilijk genoeg met Alexander"','"Teoh wil een hond"','"De kat van Oma volstaat"'],a:1,
+ h:'Flor vulde aan: "Ook veel lawaai en zorgen."',
+ s:['"Geen dieren in huis. Het is al moeilijk genoeg met Alexander 😂"']},
+{t:'DaHae',q:['DaHae schreef zich in voor de 8 km in Heverlee ("Bid voor mij…"). Hoeveel liep ze uiteindelijk?'],o:['8 km','10 km','5 km','Ze vertrok niet'],a:2,
+ h:'"Waarom moeten we lopen?"',
+ s:['5 km: ze stapte onderweg over naar de korte route. "Dit is te veel."']},
+{t:'DaHae',q:['Na welke activiteit stuurde DaHae: "Ik ben getrouwd met jullie broer 🫠"?'],o:['Bungeejumpen','Een via ferrata (klimroute langs een rotswand)','Wildwatervaren','Schaatsen op een meer'],a:1,
+ h:'Opa wees op het kruis bovenaan, "voor eentje die naar beneden gedonderd is".',
+ s:['Een via ferrata in de buurt van Berchtesgaden. Flor: "Onnodige risico\'s!!!!!"']},
+{t:'Niko',q:['Sennah vond een foto van een filmpersonage. "Dat is Niko!", riep Flor. Wie was het?'],o:['Chad uit High School Musical','Ken uit Barbie','Ross uit Friends','Shrek'],a:0,
+ h:'Het personage is "de bully" van een bekende musicalfilm.',
+ s:['Chad, de bully uit High School Musical. Ook Phyline vond dat hij op Niko leek.']},
+{t:'Niko',q:['Wat stuurt Niko bijna altijd bij een verjaardag in de groep?'],o:['🎉🎉','💐','🍰','Een spraakbericht'],a:0,
+ h:'Het is zijn meest gebruikte emoji, met ruime voorsprong.',
+ s:['🎉🎉 (of 🎉🎉🎉 bij speciale gelegenheden).']},
+{t:'Sam',q:['Volgens Teoh klinkt de stem van nonkel Sam als die van een bekende Belg. Wie?'],o:['Sam Gooris','Sam Van Rossom','Sam De Bruyn','Sam Bettens'],a:1,
+ h:'Een stem uit de sportwereld.',
+ s:['Sam Van Rossom. Sam zelf: "Amai, ik heb dus geen West-Vlaams accent 😁"']},
+{t:'Sam',q:['Alex postte een moeilijke medische fotoquiz in de groep. Wat was het antwoord van Sam?'],o:['Een correcte diagnose','"Dat het zeer lekker is in het restaurant van Wout Bru"','"Vraag het aan Phyline"','Hij stuurde een zwemfoto'],a:1,
+ h:'Hij zat op dat moment op een vrijgezellenfeest.',
+ s:['"Ik weet niet goed wat te antwoorden, alleen dat het zeer lekker is in het restaurant van Wout Bru 😅"']},
+{t:'Teoh',q:['Wat gebeurde er toen Oma Teoh in mei 2026 aan de groep toevoegde?'],o:['Hij verliet meteen de groep','Oma verwijderde hem per ongeluk meteen weer','Hij stuurde 100 stickers','Niemand merkte het op'],a:1,
+ h:'In het logboek staan drie regels vlak na elkaar.',
+ s:['Oma voegde hem toe, verwijderde hem meteen weer, en daarna werd hij opnieuw toegevoegd. DaHae: "Das beter 😆"']},
+{t:'Teoh',q:['Wat was Teoh\'s eerste (en tot nu toe enige) echte bericht in de groep?'],o:['"Hallo"','👋','"Wie heeft wifi?"','Een Fortnite-filmpje'],a:1,
+ h:'Eén emoji, geen woorden.',
+ s:['👋. Teoh volgt alles, maar zegt weinig. Behalve tijdens het WK: toen "schreeuwde hij voor het hele appartement".']}
+];
+const L='ABCDE';const NQ=Q.length;
+{let r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;Q.forEach(q=>{if(!q.o)return;const ix=q.o.map((_,k)=>k);for(let k=ix.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[ix[k],ix[j]]=[ix[j],ix[k]]}const o=ix.map(k=>q.o[k]);q.a=ix.indexOf(q.a);q.o=o})}
+let st={cur:0,ans:{}};
+try{const s=JSON.parse(localStorage.getItem('familieQuiz')||'null');if(s&&s.ans)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem('familieQuiz',JSON.stringify(st))}catch(e){}};
+const num=s=>{s=String(s).trim().replace(/[−–]/g,'-').replace(/\s/g,'');if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');s=s.replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const main=document.getElementById('main'),dots=document.getElementById('dots'),pts=document.getElementById('pts');
+function score(){return Object.values(st.ans).reduce((a,x)=>a+(x.done&&x.ok?(x.hint?3:5):0),0)}
+function draw(){
+  pts.innerHTML=score()+' <small>/ '+(5*NQ)+' punten</small>';
+  dots.innerHTML=Q.map((q,i)=>{const a=st.ans[i]||{};return '<button type="button" data-go="'+i+'" class="'+(i===st.cur?'cur ':'')+(a.done?(a.ok?'ok':'bad'):'')+'" aria-label="vraag '+(i+1)+'">'+(i+1)+'</button>'}).join('')+'<button type="button" data-go="'+NQ+'" style="width:auto;border-radius:18px;padding:0 12px" class="'+(st.cur===NQ?'cur':'')+'">Uitslag</button>';
+  if(st.cur===NQ)return drawEnd();
+  const i=st.cur,q=Q[i],a=st.ans[i]||{};
+  let h='<div class="q"><div class="meta"><span>Vraag '+(i+1)+' van '+NQ+'</span><span>'+q.t+'</span></div><h2>Vraag '+(i+1)+'</h2><div class="txt">'+q.q.map(p=>'<p>'+p+'</p>').join('')+'</div>';
+  if(q.o){h+='<div class="opts">'+q.o.map((o,k)=>{let c='';if(a.done){if(k===q.a)c='ok';else if(k===a.v)c='bad'}return '<button type="button" data-opt="'+k+'" aria-pressed="'+(a.v===k)+'" class="'+c+'"'+(a.done?' disabled':'')+'><b>'+L[k]+'</b>'+o+'</button>'}).join('')+'</div>'}
+  else h+='<div class="open"><label for="inp">Jouw antwoord:</label><input id="inp" type="text" inputmode="decimal" value="'+(a.v??'')+'"'+(a.done?' disabled class="'+(a.ok?'ok':'bad')+'"':'')+'></div>';
+  h+='<div class="acts">'+(a.done?'':'<button type="button" class="go" id="chk">Controleer</button>'+(a.hint?'':'<button type="button" class="alt" id="hint">Hint (dan max. 3 punten)</button>'))+'</div>';
+  if(a.hint)h+='<div class="box"><p><b>Hint</b></p><p>'+q.h+'</p></div>';
+  if(a.done)h+='<div class="box sol'+(a.ok?'':' bad')+'"><p><b>'+(a.ok?'Juist! +'+(a.hint?3:5)+' punten':'Niet juist. Het juiste antwoord is '+(q.o?L[q.a]+': '+q.o[q.a]:q.open)+'.')+'</b></p>'+q.s.map(p=>'<p>'+p+'</p>').join('')+'</div>';
+  h+='<div class="nav"><button type="button" class="alt" data-go="'+(i-1)+'"'+(i===0?' disabled style="visibility:hidden"':'')+'>← Vorige</button><button type="button" class="go" data-go="'+(i+1)+'">'+(i===NQ-1?'Naar de uitslag →':'Volgende →')+'</button></div></div>';
+  main.innerHTML=h;
+  const inp=document.getElementById('inp');if(inp&&!a.done)inp.addEventListener('input',()=>{(st.ans[i]=st.ans[i]||{}).v=inp.value;save()});
+}
+function drawEnd(){
+  const s=score(),n=Object.values(st.ans).filter(x=>x.done).length,ok=Object.values(st.ans).filter(x=>x.done&&x.ok).length;
+  const msg=s>=115?'Jij leest echt alles. Ook de 1160 foto\'s van Oma.':s>=85?'Sterk! Jij volgt de groep beter dan Teoh.':s>=55?'Niet slecht. Jij scrolt waarschijnlijk vaak snel door.':'Jij hebt de groep op stil staan, geef het maar toe.';
+  main.innerHTML='<div class="end"><p>Jouw score</p><div class="big">'+s+' / '+(5*NQ)+'</div><p>'+ok+' van de '+NQ+' vragen juist'+(n<NQ?' ('+(NQ-n)+' nog niet beantwoord)':'')+'.</p><p><b>'+msg+'</b></p><div class="acts" style="justify-content:center"><button type="button" class="alt" data-go="0">Bekijk de vragen</button><button type="button" class="go" id="again">Opnieuw beginnen</button></div></div>';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const i=st.cur,a=st.ans[i]=st.ans[i]||{};
+  if(b.dataset.go!==undefined){const g=+b.dataset.go;if(g>=0&&g<=NQ){st.cur=g;save();draw();scrollTo({top:0})}return}
+  if(b.dataset.opt!==undefined){if(a.done)return;a.v=+b.dataset.opt;save();draw();return}
+  if(b.id==='hint'){a.hint=true;save();draw();return}
+  if(b.id==='chk'){const q=Q[i];
+    if(q.o){if(a.v===undefined)return;a.ok=a.v===q.a}
+    else{const x=num(a.v??'');if(isNaN(x)){document.getElementById('inp').focus();return}a.ok=x===q.open}
+    a.done=true;save();draw();return}
+  if(b.id==='again'){st={cur:0,ans:{}};save();draw()}
+});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Enter')document.getElementById('chk')?.click();return}
+  if(e.key==='ArrowRight'&&st.cur<NQ){st.cur++;save();draw()}if(e.key==='ArrowLeft'&&st.cur>0){st.cur--;save();draw()}});
+draw();
+}
+</script>
+</body></html>
