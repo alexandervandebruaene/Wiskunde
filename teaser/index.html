@@ -62,6 +62,15 @@ let i=0,score=0,res=[],t0=0,timer=null,locked=false;const app=$('app');
 
 /* ---------- chiptune sounds ---------- */
 let AC=null;const ac=()=>{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();return AC};
+/* iPhone: let the sound play even with the silent switch on (audio session "playback") */
+let unlocked=false;
+function unlockAudio(){if(unlocked)return;unlocked=true;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{const sr=8000,n=sr/2,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,t)=>[...t].forEach((c,k)=>v.setUint8(o+k,c.charCodeAt(0)));
+    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+    const el=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));el.loop=true;el.setAttribute('playsinline','');el.volume=.01;el.play().catch(()=>{})}catch(e){}
+  try{const a=ac();const src=a.createBufferSource();src.buffer=a.createBuffer(1,1,22050);src.connect(a.destination);src.start(0)}catch(e){}}
+document.addEventListener('pointerdown',unlockAudio,{once:false,capture:true});
 const F=n=>{const N={C:0,D:2,E:4,F:5,G:7,A:9,B:11};const m=n.match(/^([A-G])(#?)(\d)$/);return 440*Math.pow(2,(N[m[1]]+(m[2]?1:0)+12*(+m[3]+1)-69)/12)};
 function sq(f,t,d,v=.06,type='square'){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+d*.85);g.gain.linearRampToValueAtTime(0,t+d);o.start(t);o.stop(t+d+.02)}
 function sw(f0,f1,t,d,v=.06){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0,t+d);o.start(t);o.stop(t+d+.02)}
@@ -132,7 +141,7 @@ const ART={
 /* ---------- screens ---------- */
 function start(){mode='day';screen='start';app.innerHTML='<div class="center"><div class="px out t1 yel">DE SLIMSTE<br>FAMILIE</div><div class="px out t2">2027</div><div class="px out yel" style="font-size:12px;margin-top:10px">TEASERQUIZ</div>'+
   '<div class="small" style="max-width:420px">7 vragen, 20 seconden per vraag. Het is niet makkelijk. Ben jij de <b>boss</b> van de familie, gewoon <b>deel van de kudde</b>… of de <b>loser</b>?</div>'+
-  '<button class="btn px" id="go" style="margin-top:16px">▶ PRESS START</button><div class="px out blink yel" style="font-size:10px">1 januari wordt het menens</div></div>';
+  '<button class="btn px" id="go" style="margin-top:16px">▶ PRESS START</button><div class="small" style="font-size:12px">🔊 Geluid aan? Het spel heeft muziek.</div><div class="px out blink yel" style="font-size:10px">1 januari wordt het menens</div></div>';
   $('go').onclick=()=>{sfx('start');screen='quiz';setTimeout(musicStart,700);i=0;score=0;res=[];setTimeout(ask,350)}}
 function hud(){return'<div class="hud px out"><span>LEVEL '+(i+1)+'/7</span><span class="sp"></span><span class="coins">'+Q.map((_,k)=>'<i class="'+(res[k]===true?'on':res[k]===false?'off':'')+'"></i>').join('')+'</span></div>'}
 function ask(){mode='night';locked=false;const q=Q[i];
