@@ -115,12 +115,21 @@ h1{font-size:5.2vh;margin:0 0 1.5vh;line-height:1.15}
 .setup td{padding:4px 6px;border-top:1px solid #2a2f73;vertical-align:top}
 .warn{color:#ffd166}
 .drop{border:3px dashed #3a3f8f;border-radius:18px;padding:3vh;text-align:center}
+@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes slide{0%{transform:translateY(-30px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes fade{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:none}}
+.intro .big{animation:pop .8s cubic-bezier(.2,1.4,.4,1) both}.intro .kick{animation:slide .6s both}.intro .sub{animation:fade .8s .5s both}
+.cd{position:fixed;inset:0;z-index:50;background:radial-gradient(circle,#2b2f86,#05061a);display:grid;place-items:center}
+.cd span{font-size:40vh;font-weight:900;color:var(--acc);animation:pop .7s cubic-bezier(.2,1.4,.4,1) both}
+.hl{display:grid;grid-template-columns:1fr 1fr;gap:2vh 3vw;margin-top:1vh}
+.hlc{display:flex;align-items:center;gap:1.4vw;background:var(--card);border-radius:18px;padding:1.6vh 1.6vw;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+.hlc .av{margin:0;flex:none}.hlc .ht{color:var(--acc);font-weight:800;font-size:2.2vh;text-transform:uppercase;letter-spacing:.06em}.hlc .hn{font-size:3.4vh;font-weight:900}.hlc .hx{color:var(--mut);font-size:2.2vh}
 #cam{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:40;display:none;align-items:center;justify-content:center;flex-direction:column;gap:2vh}
 #cam video{width:50vh;height:50vh;object-fit:cover;border-radius:50%;transform:scaleX(-1)}
 </style>
 </head>
 <body>
-<div id="bar"><span><span class="dot" id="dot"></span><b id="bt">De Slimste Familie</b></span><span id="bs"></span><span class="sp"></span><span id="bp"></span><button id="bH" title="Sneltoetsen (H)">?</button><button id="bSet" title="Instellingen">⚙︎</button></div>
+<div id="bar"><span><span class="dot" id="dot"></span><b id="bt">De Slimste Familie</b></span><span id="bs"></span><span class="sp"></span><span id="bp"></span><button id="bSnd" title="Geluid aan/uit">🔊</button><button id="bH" title="Sneltoetsen (H)">?</button><button id="bSet" title="Instellingen">⚙︎</button></div>
 <div id="stage"></div>
 <div class="ctrl"><button id="cPrev">◀</button><button id="cBoard">Tussenstand</button><button id="cNext">Volgende ▶</button></div>
 <div id="help">
@@ -176,7 +185,7 @@ function onData(){
   RD={};D.rounds.forEach(r=>RD[r.id]=r);
   // fixed roster: phone players + kids without phone
   D.players.forEach((p,i)=>{if(p.nophone){const pid='np-'+p.name;if(!S.players[pid])S.players[pid]={name:p.name,score:0,np:true}}});
-  if(!S.steps||S.step===0)build();
+  if(!S.steps||S.step===0||S.dv!==D.version){build();S.dv=D.version}
   save();render();
 }
 let QI={},RD={};
@@ -205,13 +214,13 @@ function build(){
   for(const r of D.rounds){
     steps.push({k:'intro',r:r.id});
     const ids=pickRound(r,R);
-    if(r.id==='act'){let a=Math.floor(R()*2);ids.forEach(id=>{steps.push({k:'act',r:r.id,id,actor:r.actors[a%2]});a++})}
+    if(r.id==='act'){const pool=D.questions.filter(q=>q.round==='act');let a=Math.floor(R()*2);const by={};r.actors.forEach(n=>by[n]=shuffle(pool.filter(q=>!r.levels||q.level===r.levels[n]),R));for(let i=0;i<r.count;i++){const n=r.actors[a%2];const q=by[n].shift();if(q)steps.push({k:'act',r:r.id,id:q.id,actor:n});a++}}
     else if(r.id==='finale'){steps.push({k:'finalists',r:r.id});ids.forEach(id=>steps.push({k:'fin',r:r.id,id}))}
     else ids.forEach(id=>steps.push({k:'q',r:r.id,id}));
     if(r.id!=='finale')steps.push({k:'board',r:r.id});
   }
-  steps.push({k:'podium'});
-  S.steps=steps;S.step=0;S.cur=null;S.fin=null;S.setMedia=Object.keys(MEDIA).length>0||!!BASE;
+  steps.push({k:'hl'});steps.push({k:'podium'});
+  S.steps=steps;S.step=0;S.cur=null;S.fin=null;S.done={};S.log=[];S.snaps={};S.setMedia=Object.keys(MEDIA).length>0||!!BASE;
 }
 
 /* ---------------- players ---------------- */
@@ -273,7 +282,7 @@ function stateFor(pid){
   if(!D||!S.steps)return{...base,phase:'lobby'};
   if(st.k==='lobby')return{...base,phase:'lobby',msg:'Je doet mee! Kijk naar de tv.'};
   if(st.k==='intro')return{...base,phase:'lobby',msg:RD[st.r].title};
-  if(st.k==='board'||st.k==='podium'||st.k==='finalists')return{...base,phase:'board',msg:st.k==='podium'?'Einde!':'Tussenstand'};
+  if(st.k==='board'||st.k==='podium'||st.k==='finalists'||st.k==='hl')return{...base,phase:'board',msg:st.k==='podium'?'Einde!':st.k==='hl'?'De hoogtepunten':'Tussenstand'};
   if(st.k==='q'){
     const q=QI[st.id],c=S.cur||{};const mine=c.ans&&c.ans[pid];
     const blocked=p&&q.owner===p.name;
@@ -296,13 +305,14 @@ function sendState(pid){if(pid===qmPid){sendTo(pid,qmState());return}sendTo(pid,
 function syncAll(){plist().forEach(p=>{if(!p.np)sendState(p.pid)});if(qmPid)sendState(qmPid)}
 function nrOf(){const st=cur();let n=0;for(let i=0;i<=S.step;i++)if(S.steps[i].r===st.r&&(S.steps[i].k==='q'||S.steps[i].k==='act'||S.steps[i].k==='fin'))n++;return n}
 function roundLen(){const st=cur();return S.steps.filter(s=>s.r===st.r&&(s.k==='q'||s.k==='act'||s.k==='fin')).length}
-function stepLabel(){const st=cur();if(!D)return'';if(st.k==='lobby')return'Lobby';if(st.k==='podium')return'Einde';const r=RD[st.r];return r?r.title+(st.k==='q'||st.k==='act'||st.k==='fin'?' · '+nrOf()+'/'+roundLen():''):''}
+function stepLabel(){const st=cur();if(!D)return'';if(st.k==='lobby')return'Lobby';if(st.k==='podium')return'Einde';if(st.k==='hl')return'Hoogtepunten';const r=RD[st.r];return r?r.title+(st.k==='q'||st.k==='act'||st.k==='fin'?' · '+nrOf()+'/'+roundLen():''):''}
 
 /* ---------------- question flow ---------------- */
 let timerI=null;
 function openQuestion(){
   const st=cur(),q=QI[st.id];
   if(S.cur&&S.cur.id===q.id)return; // keep (refresh)
+  if(S.done&&S.done[q.id]){S.cur=S.done[q.id];return}
   S.cur={id:q.id,ans:{},open:false,revealed:false,t0:0,dur:(q.time||RD[st.r].time||20)*1000};
   save();
 }
@@ -310,7 +320,7 @@ function startTimer(){const c=S.cur;if(!c||c.open||c.revealed)return;c.open=true
 function loop(){clearInterval(timerI);timerI=setInterval(()=>{const c=S.cur;if(!c||!c.open)return clearInterval(timerI);
   const left=c.dur-(Date.now()-c.t0);const bar=document.querySelector('.timer i');if(bar)bar.style.width=Math.max(0,left/c.dur*100)+'%';
   const tl=$('tleft');if(tl)tl.textContent=Math.max(0,Math.ceil(left/1000));
-  if(left<=0)reveal()},200)}
+  if(left<=0)reveal();else tickSnd(left)},200)}
 function eligible(q){return scorers().filter(p=>!p.np&&online(p)&&p.name!==q.owner)}
 function onAnswer(pid,m){
   const st=cur();if(st.k!=='q')return;const c=S.cur;if(!c||c.revealed||m.qid!==c.id)return;
@@ -338,23 +348,28 @@ function reveal(){
   el.forEach(p=>{if(!c.res[p.pid])wrong++});
   if(q.owner){const o=byName(q.owner);if(o&&o.name!==D.quizmaster){c.res[o.pid]=100*wrong;c.ownerPid=o.pid}}
   Object.entries(c.res).forEach(([pid,v])=>{if(S.players[pid])S.players[pid].score+=v});
+  S.log=S.log||[];const rr=cur().r;
+  el.forEach(p=>{const a=c.ans[p.pid];S.log.push({t:'q',r:rr,qid:q.id,pid:p.pid,ok:!!c.res[p.pid],ms:a?a.t:null,pts:c.res[p.pid]||0,exact:!!(a&&q.type==='num'&&q.mode==='closest'&&+a.v===q.ans)})});
+  if(c.ownerPid&&c.res[c.ownerPid])S.log.push({t:'own',r:rr,pid:c.ownerPid,pts:c.res[c.ownerPid]});
+  S.done=S.done||{};S.done[c.id]=c;sfx(Object.values(c.res).some(v=>v>0)?'ding':'wrong');
   save();syncAll();render();
 }
 /* acting */
 function onBuzz(pid,m){
   const st=cur();if(st.k!=='act')return;const c=S.cur;if(!c||!c.running||c.done)return;
   const p=S.players[pid];if(!p||p.name===st.actor)return;
-  if(c.buzz.includes(pid))return;c.buzz.push(pid);save();sendState(pid);if(qmPid)sendState(qmPid);render();
+  if(c.buzz.includes(pid))return;c.buzz.push(pid);sfx('buzz');save();sendState(pid);if(qmPid)sendState(qmPid);render();
 }
-function actOpen(){const st=cur();if(!S.cur||S.cur.id!==st.id)S.cur={id:st.id,buzz:[],locked:[],running:false,t0:0,dur:(RD.act.time||60)*1000,done:false};save()}
+function actOpen(){const st=cur();if(S.done&&S.done[st.id]){S.cur=S.done[st.id];return}if(!S.cur||S.cur.id!==st.id)S.cur={id:st.id,buzz:[],locked:[],running:false,t0:0,dur:(RD.act.time||60)*1000,done:false};save()}
 function actStart(){const c=S.cur;if(!c||c.running||c.done)return;c.running=true;c.t0=Date.now()-(c.used||0);save();syncAll();actLoop()}
-let actI=null;function actLoop(){clearInterval(actI);actI=setInterval(()=>{const c=S.cur;if(!c||!c.running)return clearInterval(actI);const left=c.dur-(Date.now()-c.t0);const el=$('aclock');if(el)el.textContent=Math.max(0,Math.ceil(left/1000));if(left<=0){c.running=false;c.done=true;save();syncAll();render()}},200)}
+let actI=null;function actLoop(){clearInterval(actI);actI=setInterval(()=>{const c=S.cur;if(!c||!c.running)return clearInterval(actI);const left=c.dur-(Date.now()-c.t0);const el=$('aclock');if(el)el.textContent=Math.max(0,Math.ceil(left/1000));if(left<=0){c.running=false;c.done=true;S.done=S.done||{};S.done[c.id]=c;sfx('wrong');save();syncAll();render()}else tickSnd(left)},200)}
 function actJudge(ok){
   const st=cur(),c=S.cur;if(st.k!=='act'||!c||c.done)return;
   const curB=c.buzz.find(pid=>!c.locked.includes(pid));
   if(!curB){if(ok){/* actor got it with nobody buzzing: nothing */}return}
-  if(ok){const r=RD.act;S.players[curB].score+=r.guess;const a=byName(st.actor);if(a)a.score+=r.actor,S.players[a.pid].score=a.score;c.won=curB;c.done=true;c.running=false;clearInterval(actI)}
-  else c.locked.push(curB);
+  if(ok){const r=RD.act;S.players[curB].score+=r.guess;const a=byName(st.actor);if(a)a.score+=r.actor,S.players[a.pid].score=a.score;c.won=curB;c.done=true;c.running=false;clearInterval(actI);S.log=S.log||[];S.log.push({t:'act',r:'act',pid:curB,actor:a?a.pid:null,pts:r.guess});sfx('ding')}
+  else{c.locked.push(curB);sfx('wrong')}
+  if(c.done){S.done=S.done||{};S.done[c.id]=c}
   save();syncAll();render();
 }
 /* finale */
@@ -388,10 +403,10 @@ function finLoop(){clearInterval(finI);finI=setInterval(()=>{const f=S.fin;if(!f
   const el=document.querySelector('.fc.act .sec');if(el)el.textContent=Math.ceil(f.secs[f.active]||0);
   save()},100)}
 function finOut(pid){const f=S.fin;if(!f.out.includes(pid))f.out.push(pid);if(f.active===pid){f.running=false;finNextTurn()}
-  const al=alive();if(al.length===1){f.winner=al[0];f.running=false;clearInterval(finI)}syncAll();render()}
+  sfx('wrong');const al=alive();if(al.length===1){f.winner=al[0];f.running=false;clearInterval(finI);sfx('win')}syncAll();render()}
 function finFound(i){const f=S.fin;const st=cur();if(!f||st.k!=='fin'||f.found[i]||f.winner)return;f.found[i]=true;
   const m=RD.finale.minus;alive().forEach(pid=>{if(pid!==f.active){f.secs[pid]=Math.max(0,f.secs[pid]-m);if(f.secs[pid]<=0)finOut(pid)}});
-  if(f.found.every(Boolean)){f.running=false;clearInterval(finI)}save();syncAll();render()}
+  sfx('ding');if(f.found.every(Boolean)){f.running=false;clearInterval(finI)}save();syncAll();render()}
 function finPass(){const f=S.fin;if(!f||!f.active)return;f.running=false;clearInterval(finI);f.passed.push(f.active);finNextTurn();save();syncAll();render()}
 function finNextTurn(){const f=S.fin;const al=alive().filter(pid=>!f.passed.includes(pid)).sort((a,b)=>f.secs[a]-f.secs[b]);f.active=al[0]||null}
 
@@ -402,7 +417,9 @@ function go(i){
   const from=cur();
   if(from.k==='act'&&S.cur&&S.cur.running){S.cur.running=false}
   S.step=i;const st=cur();
-  if(st.k==='intro'){S.prev={};plist().forEach(p=>S.prev[p.pid]=p.score)}
+  if(st.k==='intro'){S.prev={};plist().forEach(p=>S.prev[p.pid]=p.score);sfx(st.r===D.rounds[0].id?'fanfare':'round')}
+  if(st.k==='board'){S.snaps=S.snaps||{};S.snaps[st.r]=ranked().map(p=>p.pid)}
+  if(st.k==='podium')sfx('win');
   if(st.k!=='q'&&st.k!=='act')S.cur=null;
   if(st.k==='q')openQuestion();
   if(st.k==='act')actOpen();
@@ -413,10 +430,11 @@ function go(i){
 }
 function next(){
   const st=cur();
+  if(st.k==='lobby'){if(!cdBusy)countdown(()=>go(S.step+1));return}
   if(st.k==='q'&&S.cur&&!S.cur.revealed){if(!S.cur.open){startTimer();return}reveal();return}
   if(st.k==='act'&&S.cur&&S.cur.running)return;
   if(st.k==='act'&&S.cur&&!S.cur.running&&!S.cur.done){actStart();return}
-  if(st.k==='fin'&&S.fin&&S.fin.winner){const pi=S.steps.findIndex(s=>s.k==='podium');go(pi);return}
+  if(st.k==='fin'&&S.fin&&S.fin.winner){const pi=S.steps.findIndex(s=>s.k==='hl');go(pi>=0?pi:S.steps.findIndex(s=>s.k==='podium'));return}
   if(st.k==='fin'&&S.step+1<S.steps.length&&S.steps[S.step+1].k!=='fin'&&S.fin&&!S.fin.winner){ // out of questions: winner = most seconds
     const al=alive().sort((a,b)=>S.fin.secs[b]-S.fin.secs[a]);S.fin.winner=al[0];save();render();return}
   go(S.step+1);
@@ -463,8 +481,8 @@ function render(){
   $('bp').innerHTML=D?'kamer <b>'+S.code+'</b> · '+plist().filter(p=>!p.np&&online(p)).length+' gsm\'s':'';
   if(!D||showSetup){renderSetup();return}
   const st=cur();
-  ({lobby:rLobby,intro:rIntro,q:rQ,board:rBoard,act:rAct,finalists:rFinalists,fin:rFin,podium:rPodium}[st.k]||rLobby)(st);
-  if(showBoard&&st.k!=='board'&&st.k!=='podium')rBoardOverlay();
+  ({lobby:rLobby,intro:rIntro,q:rQ,board:rBoard,act:rAct,finalists:rFinalists,fin:rFin,hl:rHL,podium:rPodium}[st.k]||rLobby)(st);
+  if(showBoard&&st.k!=='board'&&st.k!=='podium'&&st.k!=='hl')rBoardOverlay();
 }
 let showSetup=false,showBoard=false;
 function qrURL(){return PLAY+'?r='+S.code+(LOCAL?'&local=1':'')}
@@ -478,7 +496,7 @@ function rLobby(){
   stage.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>camFor(b.dataset.cam));
 }
 function rIntro(st){const r=RD[st.r];const idx=D.rounds.indexOf(r);
-  stage.innerHTML='<div class="center"><div class="kick">Ronde '+(idx+1)+' van '+D.rounds.length+'</div><p class="big">'+esc(r.title.replace(/^.*?· /,''))+'</p><p class="sub">'+esc(r.sub)+'</p><p class="mut" style="font-size:2vh;margin-top:4vh">Spatie om te starten</p></div>'}
+  stage.innerHTML='<div class="center intro"><div class="kick">Ronde '+(idx+1)+' van '+D.rounds.length+'</div><p class="big">'+esc(r.title.replace(/^.*?· /,''))+'</p><p class="sub">'+esc(r.sub)+'</p><p class="mut" style="font-size:2vh;margin-top:4vh">Spatie om te starten</p></div>';burst()}
 function rQ(st){
   const q=QI[st.id],c=S.cur||{};const rev=c.revealed;
   const owner=q.owner&&byName(q.owner)&&q.owner!==D.quizmaster?byName(q.owner):null;
@@ -552,6 +570,65 @@ function rPodium(){
 function confetti(){if(document.getElementById('cf'))return;const cv=document.createElement('canvas');cv.id='cf';cv.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:9';document.body.append(cv);const x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
   const P=Array.from({length:180},()=>({x:Math.random()*cv.width,y:-Math.random()*cv.height,v:2+Math.random()*4,r:Math.random()*6,c:RINGS[Math.floor(Math.random()*RINGS.length)]}));let n=0;
   (function f(){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin((p.y+p.r*50)/60);x.fillStyle=p.c;x.fillRect(p.x,p.y,8,5)});if(++n<600)requestAnimationFrame(f);else cv.remove()})()}
+
+/* ---------------- sounds (all synthesised, no files) ---------------- */
+let SND=true;try{SND=localStorage.getItem('nj-snd')!=='0'}catch(e){}
+function AC(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();return actx}
+function tone(f,t,d,{type='sawtooth',vol=.16,filt=2400,att=.02}={}){const a=AC();const o=a.createOscillator(),g=a.createGain(),lp=a.createBiquadFilter();
+  o.type=type;o.frequency.value=f;lp.type='lowpass';lp.frequency.value=filt;o.connect(lp);lp.connect(g);g.connect(a.destination);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.setValueAtTime(vol,t+Math.max(att,d-.08));g.gain.exponentialRampToValueAtTime(.001,t+d+.25);o.start(t);o.stop(t+d+.3)}
+function noise(t,d,f0,f1,vol=.25){const a=AC();const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate);const x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;
+  const s=a.createBufferSource();s.buffer=b;const bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.2;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+d);
+  const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+d*.4);g.gain.linearRampToValueAtTime(0,t+d);s.connect(bp);bp.connect(g);g.connect(a.destination);s.start(t)}
+const F=n=>freq(n);
+function sfx(k){if(!SND)return;try{const t=AC().currentTime+.03;
+  if(k==='fanfare'){[['C4',0],['E4',.14],['G4',.28],['C5',.42]].forEach(([n,d])=>tone(F(n),t+d,.13));['C5','E5','G5','C4'].forEach(n=>tone(F(n),t+.6,1.3,{vol:.12}));noise(t+.55,.5,4000,8000,.08)}
+  else if(k==='round'){noise(t,.7,300,5000,.22);tone(F('G4'),t+.6,.16);tone(F('C5'),t+.78,.7,{vol:.14});tone(F('E5'),t+.78,.7,{vol:.1})}
+  else if(k==='ding'){tone(F('E6'),t,.12,{type:'sine',vol:.2,filt:9000,att:.005});tone(F('B6'),t+.09,.45,{type:'sine',vol:.16,filt:9000,att:.005})}
+  else if(k==='wrong'){tone(F('A3'),t,.18,{type:'square',vol:.07,filt:900});tone(F('F3'),t+.2,.35,{type:'square',vol:.07,filt:900})}
+  else if(k==='buzz'){tone(150,t,.28,{type:'square',vol:.12,filt:1200,att:.005})}
+  else if(k==='tick'){tone(1250,t,.03,{type:'sine',vol:.12,filt:9000,att:.002})}
+  else if(k==='pop'){tone(F('C6'),t,.06,{type:'triangle',vol:.14,filt:8000,att:.003});tone(F('G6'),t+.06,.12,{type:'triangle',vol:.1,filt:8000,att:.003})}
+  else if(k==='go'){tone(F('C5'),t,.5,{vol:.14});tone(F('G5'),t,.5,{vol:.1})}
+  else if(k==='win'){const m=[['G4',0,.15],['C5',.16,.15],['E5',.32,.15],['G5',.48,.4],['E5',.9,.15],['G5',1.06,1.2]];m.forEach(([n,d,l])=>tone(F(n),t+d,l));['C4','G4','C5','E5'].forEach(n=>tone(F(n),t+1.06,1.4,{vol:.09}));noise(t+1,.8,3000,9000,.1)}
+}catch(e){}}
+let lastTick=null;function tickSnd(left){const s=Math.ceil(left/1000);if(s<=5&&s>0&&s!==lastTick){lastTick=s;sfx('tick')}if(s>5)lastTick=null}
+$('bSnd').onclick=()=>{SND=!SND;try{localStorage.setItem('nj-snd',SND?'1':'0')}catch(e){}$('bSnd').textContent=SND?'🔊':'🔇';if(SND)sfx('ding')};
+setTimeout(()=>{$('bSnd').textContent=SND?'🔊':'🔇'},0);
+/* countdown 3-2-1 before the first round */
+let cdBusy=false;
+function countdown(done){cdBusy=true;const d=document.createElement('div');d.className='cd';document.body.append(d);let n=3;
+  const step=()=>{if(n>0){d.innerHTML='<span>'+n+'</span>';sfx('tick');n--;setTimeout(step,850)}else{d.innerHTML='<span>GO!</span>';sfx('go');setTimeout(()=>{d.remove();cdBusy=false;done()},600)}};step()}
+function burst(){const cv=document.createElement('canvas');cv.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:9';document.body.append(cv);const x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const P=Array.from({length:120},()=>{const a=Math.random()*Math.PI*2,v=6+Math.random()*10;return{x:cv.width/2,y:cv.height*.45,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,c:RINGS[Math.floor(Math.random()*RINGS.length)],r:Math.random()*6}});let n=0;
+  (function f(){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.vy+=.35;p.vx*=.98;p.x+=p.vx;p.y+=p.vy;x.save();x.translate(p.x,p.y);x.rotate(p.r+n/10);x.fillStyle=p.c;x.fillRect(-5,-3,10,6);x.restore()});if(++n<110)requestAnimationFrame(f);else cv.remove()})()}
+
+/* ---------------- highlights ---------------- */
+function nm(pid){const p=S.players[pid];return p?(info(p.name).label||p.name):'?'}
+function highlights(){
+  const L=S.log||[],out=[];const P=pid=>S.players[pid];
+  const qs=L.filter(e=>e.t==='q');
+  const fast=qs.filter(e=>e.ok&&e.ms>300).sort((a,b)=>a.ms-b.ms)[0];
+  if(fast)out.push({icon:'⚡',title:'Snelste vinger',pid:fast.pid,txt:'Juist in '+(fast.ms/1000).toFixed(1).replace('.',',')+' seconden ('+(QI[fast.qid]?QI[fast.qid].topic:'')+')'});
+  const streak={},best={};qs.forEach(e=>{streak[e.pid]=e.ok?(streak[e.pid]||0)+1:0;best[e.pid]=Math.max(best[e.pid]||0,streak[e.pid])});
+  const st=Object.entries(best).sort((a,b)=>b[1]-a[1])[0];if(st&&st[1]>=3)out.push({icon:'🔥',title:'Langste reeks',pid:st[0],txt:st[1]+' keer na elkaar juist'});
+  const own={};L.filter(e=>e.t==='own').forEach(e=>own[e.pid]=(own[e.pid]||0)+e.pts);
+  const ow=Object.entries(own).sort((a,b)=>b[1]-a[1])[0];if(ow&&ow[1]>0)out.push({icon:'😈',title:'Bonuskoning',pid:ow[0],txt:ow[1]+' punten verdiend aan de fouten van de anderen'});
+  const ex=qs.filter(e=>e.exact);if(ex.length){const e=ex[0];out.push({icon:'🎯',title:'Schot in de roos',pid:e.pid,txt:'Exact juist geschat: '+(QI[e.qid]?QI[e.qid].ans+(QI[e.qid].unit?' '+QI[e.qid].unit:''):'')})}
+  const gs={},duo={};L.filter(e=>e.t==='act').forEach(e=>{gs[e.pid]=(gs[e.pid]||0)+1;if(e.actor){const k=e.actor+'|'+e.pid;duo[k]=(duo[k]||0)+1}});
+  const g=Object.entries(gs).sort((a,b)=>b[1]-a[1])[0];if(g)out.push({icon:'🎭',title:'Beste rader',pid:g[0],txt:g[1]+' uitbeeldkaart'+(g[1]>1?'en':'')+' geraden'});
+  const acts={};L.filter(e=>e.t==='act'&&e.actor).forEach(e=>acts[e.actor]=(acts[e.actor]||0)+1);
+  const ac=Object.entries(acts).sort((a,b)=>b[1]-a[1])[0];if(ac)out.push({icon:'🌟',title:'Beste acteur',pid:ac[0],txt:ac[1]+' kaart'+(ac[1]>1?'en':'')+' geraden door de anderen'});
+  const sn=S.snaps||{},ks=Object.keys(sn);if(ks.length>=2){const a=sn[ks[0]],b=sn[ks[ks.length-1]];let bestC=null;b.forEach((pid,i)=>{const j=a.indexOf(pid);if(j>=0&&j-i>=2&&(!bestC||j-i>bestC.c))bestC={pid,c:j-i,from:j+1,to:i+1}});
+    if(bestC)out.push({icon:'🚀',title:'Grootste stijger',pid:bestC.pid,txt:'Van plaats '+bestC.from+' naar plaats '+bestC.to})}
+  for(const r of D.rounds.filter(r=>['mix','luister','foto'].includes(r.id))){const t={};L.filter(e=>e.r===r.id&&(e.t==='q'||e.t==='own')).forEach(e=>t[e.pid]=(t[e.pid]||0)+e.pts);
+    const w=Object.entries(t).sort((a,b)=>b[1]-a[1])[0];if(w&&w[1]>0)out.push({icon:'🏅',title:'Beste in '+r.title.replace(/^.*?· /,''),pid:w[0],txt:w[1]+' punten in die ronde'})}
+  return out.filter(a=>P(a.pid));
+}
+function rHL(){const H=highlights();
+  stage.innerHTML='<div class="kick">Voor we de winnaar kronen</div><h1>De hoogtepunten</h1><div class="hl">'+H.map((a,i)=>'<div class="hlc" style="animation-delay:'+(i*1.1)+'s">'+avHTML(S.players[a.pid],'sm')+'<div><div class="ht">'+a.icon+' '+esc(a.title)+'</div><div class="hn">'+esc(nm(a.pid))+'</div><div class="hx">'+esc(a.txt)+'</div></div></div>').join('')+'</div>'+(H.length?'':'<p class="sub">Geen hoogtepunten gevonden.</p>');
+  H.forEach((a,i)=>setTimeout(()=>{if(cur().k==='hl')sfx('pop')},i*1100+150));
+}
 
 /* ---------------- setup screen ---------------- */
 function renderSetup(){
