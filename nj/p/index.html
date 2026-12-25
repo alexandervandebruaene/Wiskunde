@@ -266,7 +266,7 @@ const local=P.get('local')==='1';
 const NS=P.get('pid')?'-'+P.get('pid'):'';const LS=(k,v)=>{k+=NS;try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
 let name=LS('nj-name')||'',av=LS('nj-av')||null,ring=LS('nj-ring')||null;
 let pid=LS('nj-pid');if(!pid){pid=Math.random().toString(36).slice(2,10);LS('nj-pid',pid)}
-let lastJs='',state={phase:'idle'},roster=null,conn=null,lastMsg=0,myPick=null,myQ=null;
+let bombBid=null,bombPass=false,bombBuzzed=false,lastJs='',state={phase:'idle'},roster=null,conn=null,lastMsg=0,myPick=null,myQ=null;
 const main=$('main');const COLS=['var(--a)','var(--b)','var(--c)','var(--d)'],LET='ABCD';
 
 function send(o){o.pid=pid;if(conn)try{conn.send(o)}catch(e){}}
@@ -334,6 +334,22 @@ function render(msg){
     const done=s.mine||myPick;
     main.innerHTML=done?'<div class="center"><h1>Gebuzzd! ⚡</h1><p class="mut">Zeg je antwoord luidop.</p></div>':s.open?'<button class="buzz" id="bz">BUZZ</button>':'<div class="center"><h1>'+esc(s.actor)+' beeldt uit</h1><p class="mut">Wacht tot de klok start…</p></div>';
     const bz=$('bz');if(bz)bz.onclick=()=>{myPick=1;send({t:'buzz',qid:s.qid});if(navigator.vibrate)navigator.vibrate(150);render()};return}
+  if(s.phase==='bomb'){
+    if(s.bid!==bombBid){bombBid=s.bid;bombPass=false}
+    if(s.me&&s.bp==='choose'){
+      if(!bombPass){main.innerHTML='<div class="center"><h1 style="color:#ff3e3e">💣 JIJ HEBT DE KAT!</h1><p class="mut">Snel kiezen, de lont brandt!</p><button class="btn" id="bdef" style="background:#2ec27e">ONTMANTELEN<br><span style="font-size:.6rem">supermakkelijke vraag, +'+s.reward+'</span></button><button class="btn" id="bpas" style="background:#e63946;color:#fff">DOORGEVEN<br><span style="font-size:.6rem">kost '+s.cost+' punten</span></button></div>';
+        $('bdef').onclick=()=>{send({t:'bomb',a:'defuse'});if(navigator.vibrate)navigator.vibrate(40)};$('bpas').onclick=()=>{bombPass=true;render()};}
+      else{main.innerHTML='<div class="center"><h1>Naar wie?</h1><div class="names">'+(s.names||[]).map(n=>'<button data-bt="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div><button class="btn sec" id="bback">Toch niet</button></div>';
+        main.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>{send({t:'bomb',a:'pass',to:b.dataset.bt});if(navigator.vibrate)navigator.vibrate([30,30,30])});$('bback').onclick=()=>{bombPass=false;render()};}
+      if(navigator.vibrate&&!bombBuzzed){bombBuzzed=true;navigator.vibrate([200,100,200])}return}
+    if(s.me&&s.bp==='defuse'){const q=s.q;const done=s.mine!=null;
+      main.innerHTML='<p class="mut" style="text-align:center">💣 Ontmantel de kat!</p><div class="q" style="font-weight:800;font-size:1.2rem;text-align:center;margin:6px 0 12px">'+esc(q.q)+'</div><div class="grid">'+q.o.map((o,i)=>'<button data-i="'+i+'" style="background:'+COLS[i]+'" '+(done?'disabled':'')+'><span class="L">'+LET[i]+'</span>'+esc(o)+'</button>').join('')+'</div>';
+      main.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>send({t:'bomb',a:'ans',v:+b.dataset.i}));return}
+    bombBuzzed=false;
+    const msg={fall:['💣 PAS OP!','De ontploffende kat valt…'],choose:['💣 '+esc(s.holder)+' heeft de kat!','Ontmantelt '+esc(s.holder)+' haar, of krijg jij ze?'],defuse:['💣 '+esc(s.holder)+' ontmantelt…','Spannend!'],
+      boom:s.me?['BOEM! 💥','Jij had de kat vast: −'+s.boom]:['BOEM! 💥',esc(s.holder)+' is ontploft!'],safe:s.me?['ONTMANTELD! 🧯','+'+s.reward+' voor jou, held!']:['Ontmanteld','Door '+esc(s.holder)]}[s.bp]||['💣',''];
+    main.innerHTML='<div class="center"><h1 style="color:'+(s.bp==='boom'?'#ff3e3e':s.bp==='safe'?'#2ec27e':'#ffd23f')+'">'+msg[0]+'</h1><p class="mut">'+msg[1]+'</p></div>';
+    if(s.bp==='boom'&&s.me&&navigator.vibrate)navigator.vibrate([400,100,400]);return}
   if(s.phase==='finale'){main.innerHTML='<div class="center"><h1>'+(s.me?'Jij speelt de finale!':'Finale')+'</h1>'+(s.me&&s.secs!=null?'<p class="res">'+s.secs+' s</p>':'')+'<p class="mut">'+(s.me?'Antwoord luidop. Zeg "pas" als je het niet meer weet.':'Kijk naar de tv en supporter maar.')+'</p></div>';return}
   main.innerHTML='<div class="center"><p class="mut">Kijk naar de tv.</p></div>';
 }
