@@ -43,7 +43,7 @@ canvas.art{image-rendering:pixelated;width:200px;height:200px}
 </head>
 <body>
 <canvas id="world"></canvas><div class="scan"></div>
-<div id="app"></div>
+<div id="app"></div><button id="mt" class="px" style="position:fixed;right:10px;bottom:10px;z-index:10;font-size:10px;border:3px solid #000;background:#2a2f73;color:#fff;padding:8px 10px">♪ AAN</button>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -75,6 +75,34 @@ function sfx(k){try{const t=ac().currentTime+.03;
   if(k==='loser'){[['G4',0,.3],['F#4',.35,.3],['F4',.7,.3],['E4',1.05,.9]].forEach(([n,d,l])=>sq(F(n),t+d,l,.07,'square'));sw(300,60,t+1.9,.6,.05)}
 }catch(e){}}
 
+
+/* ---------- soundtrack: the chiptune theme from the teaser video, looped ---------- */
+const MUS={on:true,playing:false,next:0,step:0,timer:null,gain:null,noise:null};
+try{MUS.on=localStorage.getItem('tq-music')!=='0'}catch(e){}
+const MEL=[['C5',1],['R',1],['E5',1],['G5',1],['R',1],['E5',1],['G5',1],['A5',1],['G5',2],['E5',1],['C5',1],['D5',2],['R',2],
+ ['F5',1],['R',1],['A5',1],['C6',1],['R',1],['A5',1],['C6',1],['D6',1],['C6',2],['A5',1],['F5',1],['G5',3],['R',1],
+ ['E5',1],['G5',1],['C6',1],['E6',1],['D6',1],['C6',1],['A5',1],['G5',1],['A5',1],['C6',1],['A5',1],['G5',1],['E5',2],['D5',2],
+ ['C5',1],['E5',1],['G5',1],['C6',1],['B5',1],['G5',1],['D6',2],['C6',4],['R',4]];
+const ROOTS=['C3','G2','F2','G2','C3','A2','C3','G2'];
+const SEQ=[];{let k=0;for(const [n,d] of MEL){SEQ.push([k,n,d]);k+=d}}  // in eighths, 64 per loop
+const E8=.2;
+function mNote(f,t,d,v,type){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(MUS.gain);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+d*.85);g.gain.linearRampToValueAtTime(0,t+d);o.start(t);o.stop(t+d+.02)}
+function mNoise(t,d,v){const a=ac();if(!MUS.noise){const b=a.createBuffer(1,a.sampleRate*.3,a.sampleRate),x=b.getChannelData(0);for(let k=0;k<x.length;k++)x[k]=Math.round((Math.random()*2-1)*4)/4;MUS.noise=b}
+  const sN=a.createBufferSource();sN.buffer=MUS.noise;const g=a.createGain();sN.connect(g);g.connect(MUS.gain);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);sN.start(t);sN.stop(t+d+.02)}
+function mKick(t){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(260,t);o.frequency.exponentialRampToValueAtTime(55,t+.1);o.connect(g);g.connect(MUS.gain);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.start(t);o.stop(t+.16)}
+function schedule(){const a=ac();while(MUS.next<a.currentTime+.25){const st=MUS.step%64,t=MUS.next,bar=Math.floor(st/8);
+    for(const [k,n,d] of SEQ)if(k===st&&n!=='R')mNote(F(n),t,d*E8*.92,.05,'square');
+    mNote(F(ROOTS[bar])*(st%2?2:1),t,E8*.9,.16,'triangle');
+    if(st%4===0)mKick(t);if(st%4===2)mNoise(t,.12,.08);mNoise(t+E8/2,.03,.025);
+    MUS.step++;MUS.next+=E8}}
+function musicStart(){if(!MUS.on||MUS.playing)return;const a=ac();if(!MUS.gain){MUS.gain=a.createGain();MUS.gain.connect(a.destination)}
+  MUS.gain.gain.cancelScheduledValues(a.currentTime);MUS.gain.gain.setValueAtTime(.0001,a.currentTime);MUS.gain.gain.linearRampToValueAtTime(.55,a.currentTime+.6);
+  MUS.playing=true;MUS.step=0;MUS.next=a.currentTime+.1;clearInterval(MUS.timer);MUS.timer=setInterval(schedule,50);schedule()}
+function musicStop(fade=.4){if(!MUS.playing)return;const a=ac();MUS.playing=false;MUS.gain.gain.cancelScheduledValues(a.currentTime);MUS.gain.gain.setValueAtTime(MUS.gain.gain.value,a.currentTime);MUS.gain.gain.linearRampToValueAtTime(.0001,a.currentTime+fade);
+  setTimeout(()=>{if(!MUS.playing)clearInterval(MUS.timer)},fade*1000+300)}
+function musicToggle(){MUS.on=!MUS.on;try{localStorage.setItem('tq-music',MUS.on?'1':'0')}catch(e){}$('mt').textContent=MUS.on?'♪ AAN':'♪ UIT';if(MUS.on){if(screen!=='result')musicStart()}else musicStop(.2)}
+let screen='start';
+
 /* ---------- pixel world background ---------- */
 const W=270,H=480,cv=$('world'),c=cv.getContext('2d');cv.width=W;cv.height=H;
 let mode='day';const R=(()=>{let a=5;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})();
@@ -102,10 +130,10 @@ const ART={
 };
 
 /* ---------- screens ---------- */
-function start(){mode='day';app.innerHTML='<div class="center"><div class="px out t1 yel">DE SLIMSTE<br>FAMILIE</div><div class="px out t2">2027</div><div class="px out yel" style="font-size:12px;margin-top:10px">TEASERQUIZ</div>'+
+function start(){mode='day';screen='start';app.innerHTML='<div class="center"><div class="px out t1 yel">DE SLIMSTE<br>FAMILIE</div><div class="px out t2">2027</div><div class="px out yel" style="font-size:12px;margin-top:10px">TEASERQUIZ</div>'+
   '<div class="small" style="max-width:420px">7 vragen, 20 seconden per vraag. Het is niet makkelijk. Ben jij de <b>boss</b> van de familie, gewoon <b>deel van de kudde</b>… of de <b>loser</b>?</div>'+
   '<button class="btn px" id="go" style="margin-top:16px">▶ PRESS START</button><div class="px out blink yel" style="font-size:10px">1 januari wordt het menens</div></div>';
-  $('go').onclick=()=>{sfx('start');i=0;score=0;res=[];setTimeout(ask,350)}}
+  $('go').onclick=()=>{sfx('start');screen='quiz';setTimeout(musicStart,700);i=0;score=0;res=[];setTimeout(ask,350)}}
 function hud(){return'<div class="hud px out"><span>LEVEL '+(i+1)+'/7</span><span class="sp"></span><span class="coins">'+Q.map((_,k)=>'<i class="'+(res[k]===true?'on':res[k]===false?'off':'')+'"></i>').join('')+'</span></div>'}
 function ask(){mode='night';locked=false;const q=Q[i];
   app.innerHTML=hud()+'<div class="timer"><i id="tb"></i></div><div class="q"><span class="k">'+esc(q.k.toUpperCase())+'</span>'+esc(q.q)+'</div><div class="opts">'+q.o.map((o,k)=>'<div class="opt" data-k="'+k+'" style="background:'+COLS[k]+'"><span class="L">'+'ABCD'[k]+'</span>'+esc(o)+'</div>').join('')+'</div><div id="after"></div>';
@@ -122,13 +150,14 @@ function result(){
   const T={boss:['BOSS VAN DE','FAMILIE','Kroon op, kin omhoog. Op 1 januari mag jij je titel komen verdedigen.','gold','yel'],
            herd:['DEEL VAN DE','KUDDE','Mèèè. Niet slecht, niet briljant. Op 1 januari kun je je losbreken uit de kudde.','grass','yel'],
            loser:['LOSER VAN DE','FAMILIE','GAME OVER. Goed nieuws: op 1 januari krijg je een nieuwe kans.','rain','red']}[tier];
-  mode=T[3];sfx(tier);
+  mode=T[3];screen='result';musicStop(.3);setTimeout(()=>sfx(tier),250);
   app.innerHTML='<div class="center">'+(tier==='loser'?'<div class="px out red blink" style="font-size:22px">GAME OVER</div>':'')+'<div id="art"></div><div class="px out" style="font-size:14px">'+score+' / 7 JUIST</div><div class="px out t1 '+T[4]+'">'+T[0]+'<br>'+T[1]+'</div><div class="small" style="max-width:420px">'+T[2]+'</div>'+
     '<div class="row" style="margin-top:10px"><button class="btn px" id="sh">DEEL</button><button class="btn px sec" id="again">'+(tier==='loser'?'INSERT COIN':'NOG EENS')+'</button></div><div class="px out yel" style="font-size:10px;margin-top:6px">DE SLIMSTE FAMILIE · 1 JANUARI 2027</div></div>';
   const [M,col]=ART[tier];$('art').append(sprite(M,col,tier==='herd'?230:200));
   $('again').onclick=start;
   $('sh').onclick=()=>{const label=T[0]+' '+T[1];const txt='Ik ben '+label.toLowerCase().replace(/^./,x=>x.toUpperCase())+' ('+score+'/7) in de teaserquiz van De Slimste Familie! Kun jij beter? '+location.href.split('?')[0];
     if(navigator.share)navigator.share({text:txt}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(txt)}}
+$('mt').onclick=musicToggle;$('mt').textContent=MUS.on?'♪ AAN':'♪ UIT';
 start();
 }
 </script>
