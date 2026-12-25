@@ -14,7 +14,9 @@
 html,body{margin:0;height:100%;background:#1b1446;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 #world{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:0}
 .scan{position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 2px,transparent 2px 5px)}
-#app{position:relative;z-index:1;height:100%;max-width:560px;margin:0 auto;padding:16px 16px 90px;display:flex;flex-direction:column}
+#app{position:relative;z-index:1;height:100%;max-width:560px;margin:0 auto;padding:12px 14px 28px;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#nx{position:sticky;bottom:8px;z-index:3}
+@media (max-height:780px){.q{font-size:17px;padding:12px;margin-bottom:10px}.opt{font-size:15px;padding:10px}.opt .L{width:26px;height:26px}.opts{gap:8px}.fact{font-size:13px;padding:10px;margin-top:10px}.timer{margin-bottom:10px}}
 .px{font-family:PS2;font-weight:400;letter-spacing:0}
 .out{text-shadow:3px 0 #000,-3px 0 #000,0 3px #000,0 -3px #000,3px 3px #000,-3px -3px #000,3px -3px #000,-3px 3px #000,0 5px #000}
 .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
@@ -139,22 +141,23 @@ const ART={
 };
 
 /* ---------- screens ---------- */
-function start(){mode='day';screen='start';app.innerHTML='<div class="center"><div class="px out t1 yel">DE SLIMSTE<br>FAMILIE</div><div class="px out t2">2027</div><div class="px out yel" style="font-size:12px;margin-top:10px">TEASERQUIZ</div>'+
+function start(){mode='day';screen='start';$('mt').style.display='';app.innerHTML='<div class="center"><div class="px out t1 yel">DE SLIMSTE<br>FAMILIE</div><div class="px out t2">2027</div><div class="px out yel" style="font-size:12px;margin-top:10px">TEASERQUIZ</div>'+
   '<div class="small" style="max-width:420px">7 vragen, 20 seconden per vraag. Het is niet makkelijk. Ben jij de <b>boss</b> van de familie, gewoon <b>deel van de kudde</b>… of de <b>loser</b>?</div>'+
   '<button class="btn px" id="go" style="margin-top:16px">▶ PRESS START</button><div class="small" style="font-size:12px">🔊 Geluid aan? Het spel heeft muziek.</div><div class="px out blink yel" style="font-size:10px">1 januari wordt het menens</div></div>';
   $('go').onclick=()=>{sfx('start');screen='quiz';setTimeout(musicStart,700);i=0;score=0;res=[];setTimeout(ask,350)}}
-function hud(){return'<div class="hud px out"><span>LEVEL '+(i+1)+'/7</span><span class="sp"></span><span class="coins">'+Q.map((_,k)=>'<i class="'+(res[k]===true?'on':res[k]===false?'off':'')+'"></i>').join('')+'</span></div>'}
-function ask(){mode='night';locked=false;const q=Q[i];
+function hud(){return'<div class="hud px out"><span>LEVEL '+(i+1)+'/7</span><button class="px" id="mt2" style="font-size:9px;border:3px solid #000;background:#2a2f73;color:#fff;padding:4px 6px">'+(MUS.on?'♪ AAN':'♪ UIT')+'</button><span class="sp"></span><span class="coins">'+Q.map((_,k)=>'<i class="'+(res[k]===true?'on':res[k]===false?'off':'')+'"></i>').join('')+'</span></div>'}
+function ask(){mode='night';locked=false;const q=Q[i];$('mt').style.display='none';
   app.innerHTML=hud()+'<div class="timer"><i id="tb"></i></div><div class="q"><span class="k">'+esc(q.k.toUpperCase())+'</span>'+esc(q.q)+'</div><div class="opts">'+q.o.map((o,k)=>'<div class="opt" data-k="'+k+'" style="background:'+COLS[k]+'"><span class="L">'+'ABCD'[k]+'</span>'+esc(o)+'</div>').join('')+'</div><div id="after"></div>';
-  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));bindMt2();app.scrollTop=0;
   t0=performance.now();let last=null;clearInterval(timer);timer=setInterval(()=>{const left=TIME-(performance.now()-t0)/1000;const tb=$('tb');if(tb)tb.style.width=Math.max(0,left/TIME*100)+'%';
     const s=Math.ceil(left);if(s<=5&&s>0&&s!==last){last=s;sfx('tick')}if(left<=0)answer(-1)},100)}
 function answer(k){if(locked)return;locked=true;clearInterval(timer);const q=Q[i];const ok=k===q.a;res[i]=ok;if(ok)score++;sfx(ok?'coin':'bad');
   app.querySelectorAll('.opt').forEach((b,j)=>{b.classList.add(j===q.a?'good':j===k?'bad':'dim')});
-  app.querySelector('.hud').outerHTML=hud();
+  app.querySelector('.hud').outerHTML=hud();bindMt2();
   $('after').innerHTML='<div class="fact"><b class="'+(ok?'grn':'red')+'">'+(ok?'+1 MUNT!':k<0?'TE LAAT!':'MIS!')+'</b>'+esc(q.f)+'</div><button class="btn px" id="nx" style="margin-top:12px">'+(i<6?'VOLGENDE ▶':'UITSLAG ▶')+'</button>';
-  $('nx').onclick=()=>{i++;if(i<7)ask();else result()}}
-function result(){
+  $('nx').onclick=()=>{i++;if(i<7)ask();else result()};setTimeout(()=>{const n=$('nx');if(n)n.scrollIntoView({behavior:'smooth',block:'end'})},120)}
+function bindMt2(){const b=$('mt2');if(b)b.onclick=()=>{musicToggle();b.textContent=MUS.on?'♪ AAN':'♪ UIT'}}
+function result(){$('mt').style.display='';
   const tier=score>=6?'boss':score>=3?'herd':'loser';
   const T={boss:['BOSS VAN DE','FAMILIE','Kroon op, kin omhoog. Op 1 januari mag jij je titel komen verdedigen.','gold','yel'],
            herd:['DEEL VAN DE','KUDDE','Mèèè. Niet slecht, niet briljant. Op 1 januari kun je je losbreken uit de kudde.','grass','yel'],
