@@ -323,7 +323,10 @@ function renderQM(s){
   let h='<p class="mut" style="text-align:center;margin:2px 0 10px">'+esc(s.label||'')+' · kamer '+esc(s.room||'')+'</p>';
   if(s.k==='q'&&s.q)h+='<div class="sect"><p style="margin:0 0 6px">'+esc(s.q)+'</p><p class="mut" style="margin:0">Antwoord: <b style="color:#fff">'+esc(s.answer)+'</b></p></div>';
   if(s.k==='act'&&s.card)h+='<p class="mut" style="text-align:center">Toon dit aan <b>'+esc(s.actor)+'</b>:</p><div class="card">'+esc(s.card)+'</div>'+(s.buzz&&s.buzz.length?'<p class="mut">Buzzers: '+s.buzz.map(esc).join(', ')+'</p>':'');
+  if(s.cards)h+='<div class="sect"><h2>Alle uitbeeldkaarten (geheim)</h2>'+s.cards.map((c,i)=>'<div style="padding:6px 0;border-top:1px solid #2a2f73;'+(c.cur?'color:var(--acc);font-weight:800':c.past?'opacity:.4;text-decoration:line-through':'')+'">'+(i+1)+'. '+esc(c.card)+' <span class="mut">· '+esc(c.actor)+'</span></div>').join('')+'</div>';
+  if(s.k==='fin'&&s.fq)h+='<div class="sect"><p style="margin:0">'+esc(s.fq)+'</p></div>';
   if(s.k==='fin'&&s.keys)h+='<p class="mut">Aan de beurt: <b style="color:#fff">'+esc(s.active||'-')+'</b> '+(s.running?'⏱️':'⏸️')+'</p><div class="keys">'+s.keys.map((k,i)=>'<button data-k="'+i+'" class="'+(s.found[i]?'found':'')+'">'+(i+1)+'. '+esc(k)+'</button>').join('')+'</div>';
+  if(s.k==='fin'&&s.also&&s.also.length)h+='<p class="mut" style="font-size:.85rem">Ook goed te keuren (telt niet): '+s.also.map(esc).join(', ')+'</p>';
   h+='<div class="qmrow" style="margin-top:12px">';
   if(s.k==='act')h+='<button data-c="S">⏱️ Start klok</button><button data-c="board">Stand</button><button class="j" data-c="J">✅ Juist</button><button class="f" data-c="F">❌ Fout</button>';
   else if(s.k==='fin')h+='<button data-c="S">⏱️ Start/stop</button><button data-c="P">Pas</button>';

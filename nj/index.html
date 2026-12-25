@@ -286,8 +286,9 @@ function stateFor(pid){
 }
 function qmState(){
   const st=cur();const o={t:'state',s:{role:'qm',k:st.k,label:stepLabel(),room:S.code}};
+  if(st.k==='act'||(st.k==='intro'&&st.r==='act')){o.s.cards=S.steps.map((s,i)=>s.k==='act'?{card:QI[s.id].card,actor:s.actor,cur:i===S.step,past:i<S.step}:null).filter(Boolean)}
   if(st.k==='act'){o.s.card=QI[st.id].card;o.s.actor=st.actor;o.s.running=!!(S.cur&&S.cur.running);o.s.buzz=(S.cur&&S.cur.buzz||[]).map(pid=>S.players[pid]&&S.players[pid].name)}
-  if(st.k==='fin'&&S.fin){const q=QI[st.id];o.s.keys=q.keys;o.s.found=S.fin.found;o.s.active=S.fin.active&&S.players[S.fin.active]?S.players[S.fin.active].name:null;o.s.running=S.fin.running}
+  if(st.k==='fin'&&S.fin){const q=QI[st.id];o.s.keys=q.keys;o.s.fq=q.q;o.s.also=q.also||[];o.s.found=S.fin.found;o.s.active=S.fin.active&&S.players[S.fin.active]?S.players[S.fin.active].name:null;o.s.running=S.fin.running}
   if(st.k==='q'){const q=QI[st.id];o.s.q=q.q;o.s.answer=q.type==='mc'?q.o[q.a]:q.ans;o.s.revealed=!!(S.cur&&S.cur.revealed)}
   return o;
 }
@@ -539,7 +540,7 @@ function rFin(st){
   stage.innerHTML='<div class="fin"><div class="qhead"><span class="tp">Finale</span><span class="nr">Vraag '+nrOf()+'</span></div><div class="fclocks">'+f.ids.map(pid=>{const p=S.players[pid];return'<div class="fc '+(pid===f.active&&!f.winner?'act':'')+' '+(f.out.includes(pid)?'out':'')+'">'+avHTML(p,'sm')+'<div class="sec">'+Math.ceil(f.secs[pid])+'</div><div class="nm">'+esc(info(p.name).label||p.name)+(f.passed.includes(pid)?' · gepast':'')+'</div></div>'}).join('')+'</div>'+
   (f.winner?'<div class="center"><div class="crown">👑</div><p class="big">'+esc(S.players[f.winner].name)+'</p><p class="sub">is De Slimste Familie 2027!</p></div>':
   '<p class="qtext" style="text-align:center">'+esc(q.q)+'</p><div class="keys">'+q.keys.map((k,i)=>'<button class="key '+(f.found[i]?'found':'')+'" data-k="'+i+'">'+(f.found[i]?esc(k):'<span class="k">'+(i+1)+'</span>')+'</button>').join('')+'</div>'+
-  '<p class="also">Quizmaster: '+q.keys.map((k,i)=>(i+1)+'. '+esc(k)).join(' · ')+(q.also&&q.also.length?' <br>Ook goed te keuren (telt niet): '+esc(q.also.join(', ')):'')+'</p><p class="mut" style="text-align:center;font-size:2vh">S = klok start/stop · 1–5 = gevonden · P = pas · → = volgende vraag</p>')+'</div>';
+  '<p class="mut" style="text-align:center;font-size:2vh;margin-top:3vh">De antwoorden staan op de gsm van de quizmaster.</p>')+'</div>';
   stage.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>finFound(+b.dataset.k));
   if(f.running)finLoop();
 }
