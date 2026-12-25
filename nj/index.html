@@ -428,13 +428,14 @@ function finalistsAuto(){
 function finSetup(){
   if(S.fin&&S.fin.ids)return;
   const ids=finalistsAuto();S.fin={ids,secs:{},out:[],active:null,running:false,found:[],passed:[],qid:null,winner:null};
-  const r=RD.finale;ids.forEach(pid=>{const p=S.players[pid];S.fin.secs[pid]=r.base+(info(p.name).head||0)+Math.round(p.score/r.perPoints)});
+  const r=RD.finale;ids.forEach(pid=>{const p=S.players[pid];S.fin.secs[pid]=r.base+headOf(p)+Math.round(p.score/r.perPoints)});
   save();
 }
+function headOf(p){const i=info(p.name);return p.np?(i.headNp??i.head??0):(i.head||0)}
 function finSwap(i){ // cycle finalist i within the same group
   const f=S.fin;const p=S.players[f.ids[i]];const gr=info(p.name).group;
   const pool=ranked().filter(x=>info(x.name).group===gr);const k=pool.findIndex(x=>x.pid===f.ids[i]);
-  const nx=pool[(k+1)%pool.length];f.ids[i]=nx.pid;const r=RD.finale;f.secs={};f.ids.forEach(pid=>{const q=S.players[pid];f.secs[pid]=r.base+(info(q.name).head||0)+Math.round(q.score/r.perPoints)});save();render();
+  const nx=pool[(k+1)%pool.length];f.ids[i]=nx.pid;const r=RD.finale;f.secs={};f.ids.forEach(pid=>{const q=S.players[pid];f.secs[pid]=r.base+headOf(q)+Math.round(q.score/r.perPoints)});save();render();
 }
 function alive(){const f=S.fin;return f.ids.filter(pid=>!f.out.includes(pid))}
 function finQuestion(){
@@ -604,7 +605,7 @@ function rAct(st){
 }
 function rFinalists(){
   finSetup();const f=S.fin;const labels=['Volwassene','Tiener','Kleinste'];
-  stage.innerHTML='<div class="center"><div class="kick">'+(RETRO?'Boss level · player select':'De finalisten')+'</div><h1>Wie wordt de Slimste Familie?</h1><div class="fclocks">'+f.ids.map((pid,i)=>{const p=S.players[pid];return'<div class="fc">'+avHTML(p)+'<div class="nm">'+esc(info(p.name).label||p.name)+'</div><div class="mut">'+labels[i]+' · '+p.score+' punten</div><div class="sec">'+Math.ceil(f.secs[pid])+'</div><div class="mut">seconden</div><button class="btn sec" data-sw="'+i+'" style="margin-top:1vh;font-size:1.6vh;padding:6px 12px">wissel</button></div>'}).join('')+'</div><p class="sub">Startseconden: 60 + 1 seconde per 1.000 punten (Renée en Benjamin begonnen met 6.000, de tieners met 3.000). Iedereen krijgt vragen op zijn eigen niveau. Elk gevonden antwoord kost de andere finalisten '+RD.finale.minus+' seconden. Wie op 0 staat, ligt eruit.</p></div>';
+  stage.innerHTML='<div class="center"><div class="kick">'+(RETRO?'Boss level · player select':'De finalisten')+'</div><h1>Wie wordt de Slimste Familie?</h1><div class="fclocks">'+f.ids.map((pid,i)=>{const p=S.players[pid];return'<div class="fc">'+avHTML(p)+'<div class="nm">'+esc(info(p.name).label||p.name)+'</div><div class="mut">'+labels[i]+' · '+p.score+' punten</div><div class="sec">'+Math.ceil(f.secs[pid])+'</div><div class="mut">seconden</div><button class="btn sec" data-sw="'+i+'" style="margin-top:1vh;font-size:1.6vh;padding:6px 12px">wissel</button></div>'}).join('')+'</div><p class="sub">Startseconden: 60 + 1 seconde per 1.000 punten (Renée en Benjamin begonnen met 6.000, de tieners met 3.000). De kleinste krijgt nog 10 seconden voorsprong (18 zonder eigen toestel). Iedereen krijgt vragen op zijn eigen niveau. Elk gevonden antwoord kost de andere finalisten '+RD.finale.minus+' seconden. Wie op 0 staat, ligt eruit.</p></div>';
   stage.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>finSwap(+b.dataset.sw));
 }
 function rFin(st){
