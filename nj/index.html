@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>De Slimste Familie · quizmaster</title>
+<style>
+:root{--bg:#0d1030;--bg2:#161a4a;--card:#1f2460;--ink:#fff;--mut:#a8acd9;--acc:#ff9f1c;--ok:#2ec27e;--bad:#ff5468;
+--a:#e63946;--b:#2a6fdb;--c:#f2b705;--d:#2ec27e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% -20%,#2b2f86,var(--bg) 60%);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+#bar{position:fixed;top:0;left:0;right:0;height:42px;display:flex;align-items:center;gap:14px;padding:0 18px;font-size:15px;color:var(--mut);background:rgba(0,0,0,.25);z-index:5}
+#bar b{color:var(--ink)}#bar .sp{flex:1}
+#bar button{background:#2a2f73;border:0;color:#fff;border-radius:8px;padding:5px 10px;font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--bad);display:inline-block;margin-right:6px}.dot.on{background:var(--ok)}
+#stage{position:absolute;top:42px;left:0;right:0;bottom:0;display:flex;flex-direction:column;padding:2.2vh 3vw}
+h1{font-size:5.2vh;margin:0 0 1.5vh;line-height:1.15}
+.kick{color:var(--acc);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:2.1vh}
+.mut{color:var(--mut)}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.big{font-size:9vh;font-weight:900;margin:0}
+.sub{font-size:3vh;max-width:70vw;color:var(--mut);line-height:1.4}
+.btn{background:var(--acc);color:#1b1640;border:0;border-radius:14px;padding:14px 26px;font-weight:800;font-size:2.4vh}
+.btn.sec{background:#2a2f73;color:#fff}
+/* lobby */
+.lob{display:grid;grid-template-columns:auto 1fr;gap:4vw;flex:1;align-items:center}
+.qr{background:#fff;padding:18px;border-radius:20px;text-align:center;color:#111}
+.qr img,.qr canvas{width:34vh;height:34vh;image-rendering:pixelated;display:block}
+.qr .code{font-size:5vh;font-weight:900;letter-spacing:.25em;margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(15vh,1fr));gap:2vh}
+.tile{background:var(--card);border-radius:18px;padding:1.4vh;text-align:center;position:relative;opacity:.45;transition:.3s}
+.tile.on{opacity:1}
+.tile .nm{font-weight:700;font-size:2.3vh;margin-top:.8vh}
+.tile .tag{font-size:1.6vh;color:var(--mut)}
+.tile button{margin-top:.6vh;font-size:1.5vh;border:0;border-radius:8px;background:#2a2f73;color:#fff;padding:4px 8px}
+.av{width:11vh;height:11vh;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-weight:900;font-size:5vh;color:#1b1640;overflow:hidden;box-shadow:0 0 0 4px var(--ring,#ff9f1c)}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.sm{width:5.4vh;height:5.4vh;font-size:2.6vh;box-shadow:0 0 0 3px var(--ring,#ff9f1c)}
+.av.xs{width:3.6vh;height:3.6vh;font-size:1.8vh;box-shadow:0 0 0 2px var(--ring,#ff9f1c)}
+/* question */
+.qhead{display:flex;align-items:center;gap:2vw;margin-bottom:1.4vh}
+.qhead .tp{background:var(--card);padding:.6vh 1.4vw;border-radius:999px;font-weight:700;font-size:2.2vh}
+.qhead .nr{color:var(--mut);font-size:2.2vh}
+.qhead .sp{flex:1}
+.timer{height:1.4vh;background:#2a2f73;border-radius:9px;overflow:hidden;margin:1vh 0 2vh}
+.timer i{display:block;height:100%;background:var(--acc);width:100%;transition:width .25s linear}
+.qtext{font-size:4.6vh;font-weight:800;line-height:1.25;margin:0 0 2.4vh}
+.body{flex:1;display:flex;gap:3vw;min-height:0}
+.media{flex:1.1;display:flex;align-items:center;justify-content:center;min-width:0;border-radius:18px;overflow:hidden;background:#090b22;position:relative}
+.media img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:50% 45%}
+.media .blur{filter:blur(22px)}
+.opts{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:1.8vh;align-content:start}
+.opts.one{grid-template-columns:1fr}
+.opt{border-radius:16px;padding:2.2vh 1.6vw;font-size:3.2vh;font-weight:800;display:flex;align-items:center;gap:1.2vw;position:relative;min-height:12vh;transition:.3s}
+.opt .L{width:5vh;height:5vh;flex:none;border-radius:10px;background:rgba(0,0,0,.25);display:grid;place-items:center;font-size:3vh}
+.opt.dim{opacity:.22}
+.opt.good{outline:6px solid #fff;transform:scale(1.02)}
+.opt .who{position:absolute;right:10px;bottom:8px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
+.opt .cnt{position:absolute;right:14px;top:8px;font-size:2.2vh;opacity:.9}
+.status{display:flex;align-items:center;gap:1vw;margin-top:1.6vh;min-height:5vh;flex-wrap:wrap}
+.status .lbl{color:var(--mut);font-size:2.2vh;margin-right:.6vw}
+.note{margin-top:1.6vh;font-size:2.6vh;color:#ffe6bf;background:rgba(255,159,28,.12);border-radius:12px;padding:1.2vh 1.4vw}
+.owner{font-size:2.2vh;color:#ffe6bf}
+.numres{flex:1;display:flex;flex-direction:column;gap:1vh;overflow:auto}
+.numres .r{display:flex;align-items:center;gap:1vw;background:var(--card);border-radius:12px;padding:1vh 1.2vw;font-size:2.8vh}
+.numres .r b{flex:1}.numres .r .p{color:var(--acc);font-weight:800}
+.answer{font-size:6vh;font-weight:900;color:var(--acc)}
+.play{position:absolute;inset:0;display:grid;place-items:center;font-size:16vh}
+.eq{display:flex;gap:1.2vh;align-items:flex-end;height:20vh}
+.eq i{width:3vh;background:var(--acc);border-radius:6px;animation:eq 1s infinite ease-in-out}
+@keyframes eq{0%,100%{height:15%}50%{height:100%}}
+/* board */
+.board{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:1.2vh 3vw;align-content:start;margin-top:1vh}
+.row{display:flex;align-items:center;gap:1.2vw;background:var(--card);border-radius:14px;padding:1vh 1.2vw;font-size:3vh;transition:transform .6s}
+.row .rk{width:4vh;color:var(--mut);font-weight:800}
+.row .n{flex:1;font-weight:700}
+.row .s{font-weight:900;color:var(--acc);font-variant-numeric:tabular-nums}
+.row .d{font-size:2vh;color:var(--ok);width:8vh;text-align:right}
+.row.top{background:linear-gradient(90deg,#5a3c00,var(--card))}
+.row button{border:0;background:#2a2f73;color:#fff;border-radius:6px;font-size:1.6vh;padding:2px 7px}
+/* act */
+.act{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:3vw;align-items:center}
+.clock{font-size:22vh;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.buzzlist{display:flex;flex-direction:column;gap:1.2vh}
+.buzzlist .b{display:flex;align-items:center;gap:1vw;font-size:3.4vh;background:var(--card);border-radius:12px;padding:1vh 1.2vw}
+.buzzlist .b.cur{outline:4px solid var(--acc)}
+.buzzlist .b.x{opacity:.35;text-decoration:line-through}
+.secret{position:fixed;inset:0;background:#000;display:grid;place-items:center;z-index:20;font-size:9vh;font-weight:900;text-align:center;padding:5vw}
+/* finale */
+.fin{flex:1;display:flex;flex-direction:column}
+.fclocks{display:flex;gap:3vw;justify-content:center;margin:1vh 0 3vh}
+.fc{background:var(--card);border-radius:22px;padding:2vh 2.4vw;text-align:center;min-width:22vw;transition:.3s;position:relative}
+.fc.act{outline:6px solid var(--acc);transform:scale(1.05)}
+.fc.out{opacity:.3}
+.fc .sec{font-size:11vh;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.05}
+.fc .nm{font-size:3vh;font-weight:700;margin-top:.6vh}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5vh}
+.key{background:#2a2f73;border-radius:14px;min-height:11vh;display:grid;place-items:center;font-size:3vh;font-weight:800;padding:1vh;text-align:center;border:0;color:#fff}
+.key.found{background:var(--ok);color:#06210f}
+.key .k{opacity:.5;font-size:2vh}
+.also{margin-top:2vh;color:var(--mut);font-size:2.2vh}
+.crown{font-size:10vh;line-height:1}
+.ctrl{position:fixed;right:16px;bottom:14px;display:flex;gap:8px;z-index:6;opacity:.35;transition:.2s}
+.ctrl:hover{opacity:1}
+.ctrl button{border:0;border-radius:10px;background:#2a2f73;color:#fff;padding:8px 14px;font-size:14px}
+#help{position:fixed;inset:10vh 20vw;background:#141842;border-radius:20px;padding:3vh 3vw;z-index:30;display:none;font-size:2.2vh;line-height:1.7;box-shadow:0 20px 80px #000}
+#help kbd{background:#2a2f73;border-radius:6px;padding:1px 8px;font-family:inherit}
+.setup{max-width:1100px;margin:0 auto;width:100%;overflow:auto;flex:1}
+.setup .card{background:var(--card);border-radius:18px;padding:2vh 2vw;margin-bottom:2vh}
+.setup .card h2{margin:0 0 1vh;font-size:2.8vh}
+.setup .row2{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.setup table{width:100%;border-collapse:collapse;font-size:1.9vh}
+.setup td{padding:4px 6px;border-top:1px solid #2a2f73;vertical-align:top}
+.warn{color:#ffd166}
+.drop{border:3px dashed #3a3f8f;border-radius:18px;padding:3vh;text-align:center}
+#cam{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:40;display:none;align-items:center;justify-content:center;flex-direction:column;gap:2vh}
+#cam video{width:50vh;height:50vh;object-fit:cover;border-radius:50%;transform:scaleX(-1)}
+</style>
+</head>
+<body>
+<div id="bar"><span><span class="dot" id="dot"></span><b id="bt">De Slimste Familie</b></span><span id="bs"></span><span class="sp"></span><span id="bp"></span><button id="bH" title="Sneltoetsen (H)">?</button><button id="bSet" title="Instellingen">⚙︎</button></div>
+<div id="stage"></div>
+<div class="ctrl"><button id="cPrev">◀</button><button id="cBoard">Tussenstand</button><button id="cNext">Volgende ▶</button></div>
+<div id="help">
+<b style="font-size:3vh">Sneltoetsen</b><br>
+<kbd>Spatie</kbd> / <kbd>→</kbd> volgende (of: antwoord tonen) &nbsp; <kbd>←</kbd> vorige<br>
+<kbd>T</kbd> tussenstand aan/uit &nbsp; <kbd>R</kbd> geluid opnieuw afspelen &nbsp; <kbd>H</kbd> deze hulp<br>
+<b>Uitbeelden:</b> <kbd>S</kbd> start de klok &nbsp; <kbd>J</kbd> juist &nbsp; <kbd>F</kbd> fout (volgende buzzer) &nbsp; <kbd>K</kbd> toon kaart kort op tv<br>
+<b>Finale:</b> <kbd>S</kbd> klok start/stop &nbsp; <kbd>1</kbd>–<kbd>5</kbd> antwoord gevonden &nbsp; <kbd>P</kbd> pas &nbsp; <kbd>→</kbd> volgende vraag<br>
+Op de scoreborden kun je met <kbd>+</kbd>/<kbd>−</kbd> bij een naam punten bijgeven of afnemen.<br>
+Je kunt ook alles bedienen vanaf je gsm: kies daar je naam <b>Alex (quizmaster)</b>.<br><br>
+<span class="mut">Klik ergens om te sluiten.</span></div>
+<div id="cam"><video id="camv" playsinline autoplay muted></video><div><button class="btn" id="camSnap">📸 Klik</button> <button class="btn sec" id="camX">Annuleer</button></div></div>
+<input type="file" id="dir" webkitdirectory directory multiple hidden>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const URLP=new URLSearchParams(location.search);
+const LOCAL=URLP.get('local')==='1';
+const PLAY=new URL('p/',location.href).href.split('?')[0];
+const COLS=['var(--a)','var(--b)','var(--c)','var(--d)'],LET='ABCD';
+const RINGS=['#ff9f1c','#ff4f8b','#3ce0c4','#5aa9ff','#b77cff','#7be35a','#ffd166','#ff6b6b','#4dd0e1','#f78fb3','#c3f584','#ffffff','#9ad0ff','#ffb4a2'];
+const stage=$('stage');
+
+/* ---------------- state ---------------- */
+let D=null,MEDIA={},BASE=null;
+const KEY='nj-host-v1'+(URLP.get('pak')?'-'+URLP.get('pak'):'');
+let S=null;
+function blank(){return{code:rc(),seed:Math.floor(Math.random()*1e9),players:{},steps:null,step:0,cur:null,fin:null,prev:{},setMedia:false}}
+function rc(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.code)S=blank();
+let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.warn(e)}},150)}
+
+/* ---------------- data loading ---------------- */
+async function loadFromBase(base){
+  BASE=base.endsWith('/')?base:base+'/';
+  const r=await fetch(BASE+'vragen.json',{cache:'no-store'});D=await r.json();onData();
+}
+$('dir').onchange=async e=>{
+  const fs=[...e.target.files];MEDIA={};let json=null;
+  for(const f of fs){const n=f.name;if(n==='vragen.json')json=f;else MEDIA[n]=URL.createObjectURL(f)}
+  if(!json){alert('In deze map staat geen vragen.json. Kies de map "Nieuwjaarsquiz".');return}
+  D=JSON.parse(await json.text());BASE=null;onData();
+};
+function mediaURL(n){if(!n)return null;if(MEDIA[n])return MEDIA[n];if(BASE)return BASE+encodeURIComponent(n);return null}
+function hasMedia(n){return !n||!!MEDIA[n]||!!BASE}
+function onData(){
+  QI={};D.questions.forEach(q=>QI[q.id]=q);
+  RD={};D.rounds.forEach(r=>RD[r.id]=r);
+  // fixed roster: phone players + kids without phone
+  D.players.forEach((p,i)=>{if(p.nophone){const pid='np-'+p.name;if(!S.players[pid])S.players[pid]={name:p.name,score:0,np:true}}});
+  if(!S.steps||S.step===0)build();
+  save();render();
+}
+let QI={},RD={};
+
+/* ---------------- drawing a set ---------------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pickRound(r,R){
+  const pool=D.questions.filter(q=>q.round===r.id&&hasMedia(q.img)&&hasMedia(q.audio));
+  if(r.id==='act'||r.id==='finale')return shuffle(pool,R).slice(0,r.count).map(q=>q.id);
+  const topics={};pool.forEach(q=>(topics[q.topic]=topics[q.topic]||[]).push(q));
+  const chosen=[];const grp=new Set();
+  const names=shuffle(Object.keys(topics),R);
+  for(const t of names){const n=(r.per&&r.per[t]!=null)?r.per[t]:1;let k=0;
+    for(const q of shuffle(topics[t],R)){if(k>=n)break;if(q.grp&&grp.has(q.grp))continue;if(q.grp)grp.add(q.grp);chosen.push(q);k++}}
+  // fill up / trim to count
+  let extra=shuffle(pool.filter(q=>!chosen.includes(q)&&!(q.grp&&grp.has(q.grp))),R);
+  while(chosen.length<r.count&&extra.length)chosen.push(extra.shift());
+  let list=shuffle(chosen,R).slice(0,r.count);
+  // avoid the same topic twice in a row
+  for(let i=1;i<list.length;i++)if(list[i].topic===list[i-1].topic){for(let j=i+1;j<list.length;j++)if(list[j].topic!==list[i-1].topic){[list[i],list[j]]=[list[j],list[i]];break}}
+  return list.map(q=>q.id);
+}
+function build(){
+  const R=rng(S.seed);const steps=[{k:'lobby'}];
+  for(const r of D.rounds){
+    steps.push({k:'intro',r:r.id});
+    const ids=pickRound(r,R);
+    if(r.id==='act'){let a=Math.floor(R()*2);ids.forEach(id=>{steps.push({k:'act',r:r.id,id,actor:r.actors[a%2]});a++})}
+    else if(r.id==='finale'){steps.push({k:'finalists',r:r.id});ids.forEach(id=>steps.push({k:'fin',r:r.id,id}))}
+    else ids.forEach(id=>steps.push({k:'q',r:r.id,id}));
+    if(r.id!=='finale')steps.push({k:'board',r:r.id});
+  }
+  steps.push({k:'podium'});
+  S.steps=steps;S.step=0;S.cur=null;S.fin=null;S.setMedia=Object.keys(MEDIA).length>0||!!BASE;
+}
+
+/* ---------------- players ---------------- */
+function plist(){return Object.entries(S.players).map(([pid,p])=>({pid,...p}))}
+function byName(n){return plist().find(p=>p.name===n)}
+function info(name){return (D&&D.players.find(p=>p.name===name))||{}}
+function label(name){return info(name).label?info(name).label+' ('+name+')':name}
+function ringOf(p){return p.ring||RINGS[(D?D.players.findIndex(x=>x.name===p.name):0)%RINGS.length]||'#ff9f1c'}
+function avHTML(p,cls=''){if(!p)return'';const r=ringOf(p);return'<div class="av '+cls+'" style="--ring:'+r+';background:'+r+'">'+(p.av?'<img src="'+p.av+'" alt="">':esc((p.name||'?')[0]))+'</div>'}
+function online(p){return p.np||(p.conn&&Date.now()-(p.last||0)<12000)}
+function scorers(){return plist().filter(p=>p.name!==D.quizmaster)}
+function ranked(){return scorers().sort((a,b)=>b.score-a.score)}
+
+/* ---------------- transport ---------------- */
+let peer=null;const conns={};let bc=null;
+function startNet(){
+  if(LOCAL){bc=new BroadcastChannel('nj-'+S.code);bc.onmessage=e=>{const d=e.data;if(d.to==='host')onMsg(d.from,d.m)};setNet(true);return}
+  try{if(peer)peer.destroy()}catch(e){}
+  peer=new Peer('vdbnj-'+S.code);
+  peer.on('open',()=>setNet(true));
+  peer.on('connection',c=>{c.on('data',m=>{if(m&&m.pid){conns[m.pid]=c;onMsg(m.pid,m)}});c.on('close',()=>{});c.on('error',()=>{})});
+  peer.on('disconnected',()=>{setNet(false);setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
+  peer.on('error',e=>{setNet(false);if(e.type==='unavailable-id')setTimeout(startNet,4000);else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error')setTimeout(startNet,4000)});
+}
+function setNet(on){$('dot').classList.toggle('on',on)}
+function sendTo(pid,m){m.pid='host';if(LOCAL){bc&&bc.postMessage({to:pid,m});return}const c=conns[pid];if(c&&c.open)try{c.send(m)}catch(e){}}
+setInterval(()=>{Object.keys(S.players).forEach(pid=>{if(!S.players[pid].np)sendTo(pid,{t:'ping'})});if(qmPid)sendTo(qmPid,{t:'ping'});tickStatus()},4000);
+Object.values(S.players).forEach(p=>{p.conn=false});
+
+function onMsg(pid,m){
+  if(m.t==='hello'){ // phone asks for the roster
+    const taken=plist().filter(p=>!p.np&&p.pid!==pid&&online(p)).map(p=>p.name);
+    sendTo(pid,{t:'roster',names:D?D.players.filter(p=>!p.nophone).map(p=>({name:p.name,label:p.label||''})):[],qm:D?D.quizmaster:'Alex',taken});return}
+  if(m.t==='join'){
+    if(!D)return;
+    if(m.name===D.quizmaster){S.qm=pid;S.players[pid]&&delete S.players[pid];qmPid=pid;sendState(pid);return}
+    const other=plist().find(p=>p.name===m.name&&p.pid!==pid&&!p.np);
+    if(other&&online(other)&&!m.force){sendTo(pid,{t:'taken'});return}
+    if(other){S.players[pid]={...S.players[other.pid],conn:true};delete S.players[other.pid]} // same person, new phone: keep score
+    const p=S.players[pid]||(S.players[pid]={name:m.name,score:0});
+    p.name=m.name;p.conn=true;p.last=Date.now();if(m.av)p.av=m.av;if(m.ring)p.ring=m.ring;
+    save();sendState(pid);if(cur().k==='lobby')render();else tickStatus();return}
+  if(pid===S.qm||pid===qmPid){qmPid=pid;if(m.t==='qm')qmCmd(m);if(m.t==='join'||m.t==='alive')sendState(pid);return}
+  const p=S.players[pid];if(!p)return;
+  p.last=Date.now();p.conn=true;
+  if(m.t==='leave'){delete S.players[pid];save();render();return}
+  if(m.t==='av'){p.av=m.av;if(m.ring)p.ring=m.ring;save();if(cur().k==='lobby')render();return}
+  if(m.t==='alive'){sendState(pid);return}
+  if(m.t==='ans')onAnswer(pid,m);
+  if(m.t==='buzz')onBuzz(pid,m);
+}
+let qmPid=S.qm||null;
+
+/* state each phone sees */
+function cur(){return S.steps?S.steps[S.step]:{k:'setup'}}
+function stateFor(pid){
+  const st=cur(),p=S.players[pid];
+  const base={score:p?p.score:0,rank:p?ranked().findIndex(x=>x.pid===pid)+1:0,total:scorers().length,room:S.code};
+  if(!D||!S.steps)return{...base,phase:'lobby'};
+  if(st.k==='lobby')return{...base,phase:'lobby',msg:'Je doet mee! Kijk naar de tv.'};
+  if(st.k==='intro')return{...base,phase:'lobby',msg:RD[st.r].title};
+  if(st.k==='board'||st.k==='podium'||st.k==='finalists')return{...base,phase:'board',msg:st.k==='podium'?'Einde!':'Tussenstand'};
+  if(st.k==='q'){
+    const q=QI[st.id],c=S.cur||{};const mine=c.ans&&c.ans[pid];
+    const blocked=p&&q.owner===p.name;
+    if(c.revealed){return{...base,phase:'reveal',qid:q.id,res:c.res?c.res[pid]:null,mine:mine?mine.v:null,blocked,ownerBonus:blocked?(c.res&&c.res[pid])||0:null}}
+    return{...base,phase:'q',q:{id:q.id,type:q.type,opts:q.type==='mc'?q.o:null,unit:q.unit||'',nr:nrOf(),of:roundLen(),topic:q.topic},mine:mine?mine.v:null,blocked,open:!!c.open}}
+  if(st.k==='act'){const c=S.cur||{};const p2=S.players[pid];
+    return{...base,phase:'buzz',qid:st.id,actor:st.actor,open:!!c.running,mine:c.buzz&&c.buzz.includes(pid),locked:c.locked&&c.locked.includes(pid),won:c.won===pid}}
+  if(st.k==='fin'){const f=S.fin||{};return{...base,phase:'finale',me:f.ids&&f.ids.includes(pid),secs:f.secs?Math.ceil(f.secs[pid]||0):null}}
+  return{...base,phase:'lobby'};
+}
+function qmState(){
+  const st=cur();const o={t:'state',s:{role:'qm',k:st.k,label:stepLabel(),room:S.code}};
+  if(st.k==='act'){o.s.card=QI[st.id].card;o.s.actor=st.actor;o.s.running=!!(S.cur&&S.cur.running);o.s.buzz=(S.cur&&S.cur.buzz||[]).map(pid=>S.players[pid]&&S.players[pid].name)}
+  if(st.k==='fin'&&S.fin){const q=QI[st.id];o.s.keys=q.keys;o.s.found=S.fin.found;o.s.active=S.fin.active&&S.players[S.fin.active]?S.players[S.fin.active].name:null;o.s.running=S.fin.running}
+  if(st.k==='q'){const q=QI[st.id];o.s.q=q.q;o.s.answer=q.type==='mc'?q.o[q.a]:q.ans;o.s.revealed=!!(S.cur&&S.cur.revealed)}
+  return o;
+}
+function sendState(pid){if(pid===qmPid){sendTo(pid,qmState());return}sendTo(pid,{t:'state',s:stateFor(pid)})}
+function syncAll(){plist().forEach(p=>{if(!p.np)sendState(p.pid)});if(qmPid)sendState(qmPid)}
+function nrOf(){const st=cur();let n=0;for(let i=0;i<=S.step;i++)if(S.steps[i].r===st.r&&(S.steps[i].k==='q'||S.steps[i].k==='act'||S.steps[i].k==='fin'))n++;return n}
+function roundLen(){const st=cur();return S.steps.filter(s=>s.r===st.r&&(s.k==='q'||s.k==='act'||s.k==='fin')).length}
+function stepLabel(){const st=cur();if(!D)return'';if(st.k==='lobby')return'Lobby';if(st.k==='podium')return'Einde';const r=RD[st.r];return r?r.title+(st.k==='q'||st.k==='act'||st.k==='fin'?' · '+nrOf()+'/'+roundLen():''):''}
+
+/* ---------------- question flow ---------------- */
+let timerI=null;
+function openQuestion(){
+  const st=cur(),q=QI[st.id];
+  if(S.cur&&S.cur.id===q.id)return; // keep (refresh)
+  S.cur={id:q.id,ans:{},open:false,revealed:false,t0:0,dur:(q.time||RD[st.r].time||20)*1000};
+  save();
+}
+function startTimer(){const c=S.cur;if(!c||c.open||c.revealed)return;c.open=true;c.t0=Date.now();save();syncAll();loop()}
+function loop(){clearInterval(timerI);timerI=setInterval(()=>{const c=S.cur;if(!c||!c.open)return clearInterval(timerI);
+  const left=c.dur-(Date.now()-c.t0);const bar=document.querySelector('.timer i');if(bar)bar.style.width=Math.max(0,left/c.dur*100)+'%';
+  const tl=$('tleft');if(tl)tl.textContent=Math.max(0,Math.ceil(left/1000));
+  if(left<=0)reveal()},200)}
+function eligible(q){return scorers().filter(p=>!p.np&&online(p)&&p.name!==q.owner)}
+function onAnswer(pid,m){
+  const st=cur();if(st.k!=='q')return;const c=S.cur;if(!c||c.revealed||m.qid!==c.id)return;
+  const q=QI[c.id];const p=S.players[pid];if(!p||p.name===q.owner)return;
+  if(c.ans[pid])return;
+  c.ans[pid]={v:m.v,t:c.open?Date.now()-c.t0:0};save();sendState(pid);tickStatus();
+  const el=eligible(q);if(el.length&&el.every(x=>c.ans[x.pid]))setTimeout(()=>{if(S.cur===c&&!c.revealed)reveal()},700);
+}
+function reveal(){
+  const c=S.cur;if(!c||c.revealed)return;const q=QI[c.id];
+  clearInterval(timerI);c.open=false;c.revealed=true;c.res={};
+  const speed=a=>Math.max(0,Math.min(1,1-(a.t/c.dur)));
+  const ent=Object.entries(c.ans);
+  let wrong=0;
+  if(q.type==='mc'){ent.forEach(([pid,a])=>{if(+a.v===q.a)c.res[pid]=Math.round((500+500*speed(a))/10)*10;else{c.res[pid]=0}})}
+  else if(q.type==='num'){
+    if(q.mode==='closest'){
+      const arr=ent.map(([pid,a])=>({pid,d:Math.abs(+a.v-q.ans),t:a.t})).filter(x=>isFinite(x.d)).sort((x,y)=>x.d-y.d||x.t-y.t);
+      const pts=[1000,700,400];let rank=0,prevD=null;
+      arr.forEach((x,i)=>{if(prevD===null||x.d!==prevD)rank=i;prevD=x.d;c.res[x.pid]=(rank<3?pts[rank]:0)+(x.d===0?200:0)});
+      ent.forEach(([pid])=>{if(c.res[pid]==null)c.res[pid]=0});
+    }else ent.forEach(([pid,a])=>{c.res[pid]=(+a.v===q.ans)?Math.round((500+500*speed(a))/10)*10:0});
+  }
+  const el=eligible(q);
+  el.forEach(p=>{if(!c.res[p.pid])wrong++});
+  if(q.owner){const o=byName(q.owner);if(o&&o.name!==D.quizmaster){c.res[o.pid]=100*wrong;c.ownerPid=o.pid}}
+  Object.entries(c.res).forEach(([pid,v])=>{if(S.players[pid])S.players[pid].score+=v});
+  save();syncAll();render();
+}
+/* acting */
+function onBuzz(pid,m){
+  const st=cur();if(st.k!=='act')return;const c=S.cur;if(!c||!c.running||c.done)return;
+  const p=S.players[pid];if(!p||p.name===st.actor)return;
+  if(c.buzz.includes(pid))return;c.buzz.push(pid);save();sendState(pid);if(qmPid)sendState(qmPid);render();
+}
+function actOpen(){const st=cur();if(!S.cur||S.cur.id!==st.id)S.cur={id:st.id,buzz:[],locked:[],running:false,t0:0,dur:(RD.act.time||60)*1000,done:false};save()}
+function actStart(){const c=S.cur;if(!c||c.running||c.done)return;c.running=true;c.t0=Date.now()-(c.used||0);save();syncAll();actLoop()}
+let actI=null;function actLoop(){clearInterval(actI);actI=setInterval(()=>{const c=S.cur;if(!c||!c.running)return clearInterval(actI);const left=c.dur-(Date.now()-c.t0);const el=$('aclock');if(el)el.textContent=Math.max(0,Math.ceil(left/1000));if(left<=0){c.running=false;c.done=true;save();syncAll();render()}},200)}
+function actJudge(ok){
+  const st=cur(),c=S.cur;if(st.k!=='act'||!c||c.done)return;
+  const curB=c.buzz.find(pid=>!c.locked.includes(pid));
+  if(!curB){if(ok){/* actor got it with nobody buzzing: nothing */}return}
+  if(ok){const r=RD.act;S.players[curB].score+=r.guess;const a=byName(st.actor);if(a)a.score+=r.actor,S.players[a.pid].score=a.score;c.won=curB;c.done=true;c.running=false;clearInterval(actI)}
+  else c.locked.push(curB);
+  save();syncAll();render();
+}
+/* finale */
+function finalistsAuto(){
+  const rk=ranked();const g=n=>info(n).group;
+  const pickG=gr=>rk.find(p=>g(p.name)===gr);
+  return [pickG('volw'),pickG('tiener'),pickG('kind')].filter(Boolean).map(p=>p.pid);
+}
+function finSetup(){
+  if(S.fin&&S.fin.ids)return;
+  const ids=finalistsAuto();S.fin={ids,secs:{},out:[],active:null,running:false,found:[],passed:[],qid:null,winner:null};
+  const r=RD.finale;ids.forEach(pid=>{const p=S.players[pid];S.fin.secs[pid]=r.base+(info(p.name).head||0)+Math.round(p.score/r.perPoints)});
+  save();
+}
+function finSwap(i){ // cycle finalist i within the same group
+  const f=S.fin;const p=S.players[f.ids[i]];const gr=info(p.name).group;
+  const pool=ranked().filter(x=>info(x.name).group===gr);const k=pool.findIndex(x=>x.pid===f.ids[i]);
+  const nx=pool[(k+1)%pool.length];f.ids[i]=nx.pid;const r=RD.finale;f.secs={};f.ids.forEach(pid=>{const q=S.players[pid];f.secs[pid]=r.base+(info(q.name).head||0)+Math.round(q.score/r.perPoints)});save();render();
+}
+function alive(){const f=S.fin;return f.ids.filter(pid=>!f.out.includes(pid))}
+function finQuestion(){
+  const st=cur(),f=S.fin;if(!f)return;if(f.qid===st.id)return;
+  f.qid=st.id;f.found=[false,false,false,false,false];f.passed=[];f.running=false;
+  const al=alive().sort((a,b)=>f.secs[a]-f.secs[b]);f.active=al[0]||null;save();
+}
+let finI=null,finLast=0;
+function finToggle(){const f=S.fin;if(!f||f.winner||!f.active)return;f.running=!f.running;finLast=Date.now();save();finLoop();syncAll();render()}
+function finLoop(){clearInterval(finI);finI=setInterval(()=>{const f=S.fin;if(!f||!f.running)return clearInterval(finI);
+  const now=Date.now();f.secs[f.active]-=(now-finLast)/1000;finLast=now;
+  if(f.secs[f.active]<=0){f.secs[f.active]=0;finOut(f.active);}
+  const el=document.querySelector('.fc.act .sec');if(el)el.textContent=Math.ceil(f.secs[f.active]||0);
+  save()},100)}
+function finOut(pid){const f=S.fin;if(!f.out.includes(pid))f.out.push(pid);if(f.active===pid){f.running=false;finNextTurn()}
+  const al=alive();if(al.length===1){f.winner=al[0];f.running=false;clearInterval(finI)}syncAll();render()}
+function finFound(i){const f=S.fin;const st=cur();if(!f||st.k!=='fin'||f.found[i]||f.winner)return;f.found[i]=true;
+  const m=RD.finale.minus;alive().forEach(pid=>{if(pid!==f.active){f.secs[pid]=Math.max(0,f.secs[pid]-m);if(f.secs[pid]<=0)finOut(pid)}});
+  if(f.found.every(Boolean)){f.running=false;clearInterval(finI)}save();syncAll();render()}
+function finPass(){const f=S.fin;if(!f||!f.active)return;f.running=false;clearInterval(finI);f.passed.push(f.active);finNextTurn();save();syncAll();render()}
+function finNextTurn(){const f=S.fin;const al=alive().filter(pid=>!f.passed.includes(pid)).sort((a,b)=>f.secs[a]-f.secs[b]);f.active=al[0]||null}
+
+/* ---------------- navigation ---------------- */
+function go(i){
+  if(!S.steps)return;stopMedia();clearInterval(timerI);clearInterval(actI);if(S.fin){S.fin.running=false;clearInterval(finI)}
+  i=Math.max(0,Math.min(S.steps.length-1,i));
+  const from=cur();
+  if(from.k==='act'&&S.cur&&S.cur.running){S.cur.running=false}
+  S.step=i;const st=cur();
+  if(st.k==='intro'){S.prev={};plist().forEach(p=>S.prev[p.pid]=p.score)}
+  if(st.k!=='q'&&st.k!=='act')S.cur=null;
+  if(st.k==='q')openQuestion();
+  if(st.k==='act')actOpen();
+  if(st.k==='finalists')finSetup();
+  if(st.k==='fin'){finSetup();finQuestion()}
+  save();render();syncAll();
+  if(st.k==='q')afterShow();
+}
+function next(){
+  const st=cur();
+  if(st.k==='q'&&S.cur&&!S.cur.revealed){if(!S.cur.open){startTimer();return}reveal();return}
+  if(st.k==='act'&&S.cur&&S.cur.running)return;
+  if(st.k==='act'&&S.cur&&!S.cur.running&&!S.cur.done){actStart();return}
+  if(st.k==='fin'&&S.fin&&S.fin.winner){const pi=S.steps.findIndex(s=>s.k==='podium');go(pi);return}
+  if(st.k==='fin'&&S.step+1<S.steps.length&&S.steps[S.step+1].k!=='fin'&&S.fin&&!S.fin.winner){ // out of questions: winner = most seconds
+    const al=alive().sort((a,b)=>S.fin.secs[b]-S.fin.secs[a]);S.fin.winner=al[0];save();render();return}
+  go(S.step+1);
+}
+function prev(){go(S.step-1)}
+
+/* ---------------- media ---------------- */
+let actx=null,mediaStop=[];
+function stopMedia(){mediaStop.forEach(f=>{try{f()}catch(e){}});mediaStop=[];try{speechSynthesis.cancel()}catch(e){}}
+const NOTE={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+function freq(n){const m=n.match(/^([A-G]#?)(\d)$/);const k=NOTE[m[1]]+12*(+m[2]+1);return 440*Math.pow(2,(k-69)/12)}
+function playMelody(mel){
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume();
+  const t0=actx.currentTime+.08,b=60/mel.bpm;let t=t0;const nodes=[];
+  const master=actx.createGain();master.gain.value=.22;master.connect(actx.destination);
+  for(const [n,d] of mel.n){const dur=d*b;if(n!=='R'){
+    const f=freq(n);const g=actx.createGain();g.connect(master);
+    const o1=actx.createOscillator(),o2=actx.createOscillator();o1.type=mel.bell?'sine':'triangle';o2.type='sine';o1.frequency.value=f;o2.frequency.value=f*(mel.bell?2.76:2);
+    const g2=actx.createGain();g2.gain.value=mel.bell?.35:.15;o2.connect(g2);g2.connect(g);o1.connect(g);
+    const rel=mel.bell?Math.max(1.6,dur*1.5):dur*.95;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.012);g.gain.exponentialRampToValueAtTime(mel.bell?.25:.6,t+Math.min(.25,dur*.5));g.gain.exponentialRampToValueAtTime(.001,t+rel);
+    o1.start(t);o2.start(t);o1.stop(t+rel+.05);o2.stop(t+rel+.05);nodes.push(o1,o2)}
+    t+=dur}
+  mediaStop.push(()=>{nodes.forEach(o=>{try{o.stop()}catch(e){}});master.disconnect()});
+  return new Promise(res=>{const id=setTimeout(res,(t-t0)*1000+300);mediaStop.push(()=>clearTimeout(id))});
+}
+function voiceFor(lang){const vs=speechSynthesis.getVoices();const l=lang.toLowerCase();return vs.find(v=>v.lang.toLowerCase()===l)||vs.find(v=>v.lang.toLowerCase().startsWith(l.slice(0,2)))||null}
+function speak(t){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(t.text);u.lang=t.lang;const v=voiceFor(t.lang);if(v)u.voice=v;else warnVoice(t.lang);u.rate=t.robot?.95:.9;u.pitch=t.robot?.2:1;u.onend=()=>res();u.onerror=()=>res();speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,9000)}catch(e){res()}})}
+function warnVoice(l){const el=$('mwarn');if(el)el.textContent='Geen stem voor '+l+' op deze computer: lees de tekst zelf voor.'}
+function playAudioFile(n){return new Promise(res=>{const a=new Audio(mediaURL(n));a.onended=res;a.onerror=res;a.play().catch(res);mediaStop.push(()=>{a.pause();res()})})}
+async function playQ(q){
+  const eq=$('eq');if(eq)eq.style.visibility='visible';
+  if(q.melody)await playMelody(q.melody);else if(q.tts)await speak(q.tts);else if(q.audio)await playAudioFile(q.audio);
+  const eq2=$('eq');if(eq2)eq2.style.visibility='hidden';
+}
+function afterShow(){const q=QI[cur().id];const c=S.cur;if(!c||c.revealed||c.open)return;
+  if(q.melody||q.tts||q.audio){playQ(q).then(()=>{if(S.cur===c)startTimer()})}else startTimer()}
+setTimeout(()=>{try{speechSynthesis.getVoices()}catch(e){}},300);
+
+/* ---------------- render ---------------- */
+function render(){
+  $('bt').textContent=D?D.title:'De Slimste Familie';
+  $('bs').textContent=S.steps?stepLabel():'';
+  $('bp').innerHTML=D?'kamer <b>'+S.code+'</b> · '+plist().filter(p=>!p.np&&online(p)).length+' gsm\'s':'';
+  if(!D||showSetup){renderSetup();return}
+  const st=cur();
+  ({lobby:rLobby,intro:rIntro,q:rQ,board:rBoard,act:rAct,finalists:rFinalists,fin:rFin,podium:rPodium}[st.k]||rLobby)(st);
+  if(showBoard&&st.k!=='board'&&st.k!=='podium')rBoardOverlay();
+}
+let showSetup=false,showBoard=false;
+function qrURL(){return PLAY+'?r='+S.code+(LOCAL?'&local=1':'')}
+function rLobby(){
+  const ps=D.players;
+  stage.innerHTML='<div class="kick">Welkom bij</div><h1>'+esc(D.title)+'</h1><div class="lob"><div class="qr"><div id="qrc"></div><div class="code">'+S.code+'</div><div style="font-size:1.8vh">Scan met je gsm-camera</div></div>'+
+  '<div><div class="tiles">'+ps.map(pi=>{const p=byName(pi.name);const on=p&&online(p);
+    return'<div class="tile '+(on?'on':'')+'">'+avHTML(p||{name:pi.name})+'<div class="nm">'+esc(pi.label||pi.name)+'</div><div class="tag">'+(pi.nophone?'zonder gsm':on?'klaar!':'nog niet binnen')+'</div>'+(pi.nophone?'<button data-cam="'+esc(pi.name)+'">📸 foto</button>':'')+'</div>'}).join('')+
+  '</div><p class="mut" style="font-size:2.2vh;margin-top:2vh">'+esc(D.quizmaster)+' presenteert. Druk op <b>Spatie</b> om te beginnen.</p></div></div>';
+  const qr=qrcode(0,'M');qr.addData(qrURL());qr.make();$('qrc').innerHTML=qr.createImgTag(8,0);
+  stage.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>camFor(b.dataset.cam));
+}
+function rIntro(st){const r=RD[st.r];const idx=D.rounds.indexOf(r);
+  stage.innerHTML='<div class="center"><div class="kick">Ronde '+(idx+1)+' van '+D.rounds.length+'</div><p class="big">'+esc(r.title.replace(/^.*?· /,''))+'</p><p class="sub">'+esc(r.sub)+'</p><p class="mut" style="font-size:2vh;margin-top:4vh">Spatie om te starten</p></div>'}
+function rQ(st){
+  const q=QI[st.id],c=S.cur||{};const rev=c.revealed;
+  const owner=q.owner&&byName(q.owner)&&q.owner!==D.quizmaster?byName(q.owner):null;
+  const hasMediaBox=q.img||q.melody||q.tts||q.audio;
+  let h='<div class="qhead"><span class="tp">'+esc(q.topic)+'</span><span class="nr">Vraag '+nrOf()+' van '+roundLen()+'</span><span class="sp"></span>'+(owner&&(rev||!giveaway(q,owner))?'<span class="owner">'+avHTML(owner,'xs')+' '+esc(info(owner.name).label||owner.name)+' speelt niet mee (eigen onderwerp)</span>':'')+'<span class="nr" style="font-size:3vh;font-weight:900;color:var(--acc)" id="tleft"></span></div>';
+  h+='<div class="timer"><i style="width:'+(rev?0:c.open?Math.max(0,(c.dur-(Date.now()-c.t0))/c.dur*100):100)+'%"></i></div>';
+  h+='<p class="qtext">'+esc(q.q)+'</p><div class="body">';
+  if(hasMediaBox){
+    if(q.img){const u=mediaURL(q.img);h+='<div class="media">'+(u?'<img id="qimg" src="'+u+'" class="'+(q.blurUntilReveal&&!rev?'blur':'')+'">':'<p class="warn">Foto ontbreekt: laad de quizmap.</p>')+'</div>'}
+    else h+='<div class="media" style="flex:.7"><div class="center"><div class="eq" id="eq">'+'<i></i>'.repeat(7)+'</div><p class="mut" style="font-size:2vh">'+(q.tts?'Luister goed…':'')+' <kbd style="background:#2a2f73;border-radius:6px;padding:2px 8px">R</kbd> opnieuw</p><p class="warn" id="mwarn" style="font-size:1.8vh"></p>'+(rev&&q.tts?'<p style="font-size:3vh">“'+esc(q.tts.text)+'”</p>':'')+'</div></div>';
+  }
+  if(q.type==='mc'){
+    const counts=q.o.map(()=>[]);Object.entries(c.ans||{}).forEach(([pid,a])=>{if(counts[+a.v])counts[+a.v].push(pid)});
+    h+='<div class="opts '+(hasMediaBox?'one':'')+'">'+q.o.map((o,i)=>'<div class="opt '+(rev?(i===q.a?'good':'dim'):'')+'" style="background:'+COLS[i]+'"><span class="L">'+LET[i]+'</span><span>'+esc(o)+'</span>'+(rev?'<span class="cnt">'+counts[i].length+'</span><span class="who">'+counts[i].map(pid=>avHTML(S.players[pid],'xs')).join('')+'</span>':'')+'</div>').join('')+'</div>';
+  }else if(q.type==='num'){
+    if(!rev)h+='<div class="center" style="flex:1"><p class="sub">Typ je antwoord op je gsm'+(q.unit?' (in '+esc(q.unit)+')':'')+'.</p>'+(q.mode==='closest'?'<p class="mut" style="font-size:2.4vh">Wie het dichtst bij zit, wint.</p>':'')+'</div>';
+    else{const arr=Object.entries(c.ans||{}).map(([pid,a])=>({pid,v:+a.v,d:Math.abs(+a.v-q.ans)})).sort((a,b)=>a.d-b.d);
+      h+='<div class="numres"><div class="answer">'+esc(q.ans)+(q.unit?' '+esc(q.unit):'')+'</div>'+arr.map(x=>'<div class="r">'+avHTML(S.players[x.pid],'sm')+'<b>'+esc(S.players[x.pid].name)+'</b><span>'+esc(x.v)+'</span><span class="p">'+(c.res[x.pid]?'+'+c.res[x.pid]:'')+'</span></div>').join('')+'</div>'}
+  }
+  h+='</div>';
+  if(rev){h+=q.note?'<div class="note">'+esc(q.note)+'</div>':'';
+    if(c.ownerPid&&c.res[c.ownerPid])h+='<div class="note">'+avHTML(S.players[c.ownerPid],'xs')+' '+esc(S.players[c.ownerPid].name)+' krijgt <b>+'+c.res[c.ownerPid]+'</b> voor de fouten op het eigen onderwerp.</div>'}
+  else h+='<div class="status" id="status"></div>';
+  stage.innerHTML=h;tickStatus();
+  if(q.zoom&&!rev&&c.open){const im=$('qimg');if(im){im.style.transformOrigin=typeof q.zoom==='string'?q.zoom:'50% 45%';const left=Math.max(0,c.dur-(Date.now()-c.t0));im.animate([{transform:'scale(5)'},{transform:'scale(1)'}],{duration:left,fill:'forwards',easing:'ease-out'})}}
+  else if(q.zoom&&!rev){const im=$('qimg');if(im){im.style.transformOrigin=typeof q.zoom==='string'?q.zoom:'50% 45%';im.style.transform='scale(5)'}}
+  if(c.open)loop();
+}
+function giveaway(q,o){const l=info(o.name).label;return q.type==='mc'&&q.o.some(x=>x.includes(o.name)||(l&&x.includes(l)))}
+function tickStatus(){
+  const el=$('status');const st=cur();if(!el||st.k!=='q'||!S.cur)return;const q=QI[st.id];
+  const el2=eligible(q);const done=el2.filter(p=>S.cur.ans[p.pid]);
+  el.innerHTML='<span class="lbl">'+done.length+' / '+el2.length+' geantwoord</span>'+done.map(p=>avHTML(p,'sm')).join('');
+  $('bp').innerHTML='kamer <b>'+S.code+'</b> · '+plist().filter(p=>!p.np&&online(p)).length+' gsm\'s';
+}
+function boardHTML(final){
+  const rk=ranked();
+  return'<div class="board">'+rk.map((p,i)=>{const d=p.score-(S.prev[p.pid]??p.score);return'<div class="row '+(i===0?'top':'')+'"><span class="rk">'+(i+1)+'</span>'+avHTML(p,'sm')+'<span class="n">'+esc(info(p.name).label||p.name)+'</span>'+(d>0&&!final?'<span class="d">+'+d+'</span>':'')+'<span class="s">'+p.score+'</span><button data-pl="'+p.pid+'">+</button><button data-mi="'+p.pid+'">−</button></div>'}).join('')+'</div>';
+}
+function bindBoard(){stage.querySelectorAll('[data-pl]').forEach(b=>b.onclick=e=>{e.stopPropagation();S.players[b.dataset.pl].score+=100;save();render();syncAll()});stage.querySelectorAll('[data-mi]').forEach(b=>b.onclick=e=>{e.stopPropagation();S.players[b.dataset.mi].score-=100;save();render();syncAll()})}
+function rBoard(st){stage.innerHTML='<div class="kick">Na '+esc(RD[st.r].title.replace(/ ·.*/,''))+'</div><h1>Tussenstand</h1>'+boardHTML();bindBoard()}
+function rBoardOverlay(){stage.innerHTML='<div class="kick">Tussenstand</div><h1>Zo staat het</h1>'+boardHTML(true);bindBoard()}
+function rAct(st){
+  const c=S.cur||{};const actor=byName(st.actor);const q=QI[st.id];
+  const left=c.running?Math.max(0,Math.ceil((c.dur-(Date.now()-c.t0))/1000)):c.done?0:Math.ceil((c.dur-(c.used||0))/1000);
+  const curB=(c.buzz||[]).find(pid=>!(c.locked||[]).includes(pid));
+  stage.innerHTML='<div class="qhead"><span class="tp">Uitbeelden</span><span class="nr">Kaart '+nrOf()+' van '+roundLen()+'</span></div><div class="act"><div class="center">'+avHTML(actor||{name:st.actor})+'<h1 style="margin-top:2vh">'+esc(st.actor)+' beeldt uit!</h1>'+
+  (c.done?(c.won?'<p class="sub">'+esc(S.players[c.won].name)+' raadde het: <b style="color:var(--acc)">'+esc(q.card)+'</b></p>':'<p class="sub">Tijd om! Het was: <b style="color:var(--acc)">'+esc(q.card)+'</b></p>'):'<p class="clock" id="aclock">'+left+'</p>'+(c.running?'<p class="mut">Buzz op je gsm als je het weet!</p>':'<p class="mut">'+(qmPid?'De kaart staat op de gsm van de quizmaster.':'Druk op K om de kaart kort te tonen (anderen kijken weg!).')+' Spatie of S start de klok.</p>'))+
+  '</div><div class="buzzlist">'+(c.buzz||[]).map(pid=>'<div class="b '+(pid===curB&&!c.done?'cur':'')+' '+((c.locked||[]).includes(pid)?'x':'')+'">'+avHTML(S.players[pid],'sm')+esc(S.players[pid].name)+(pid===c.won?' ✅':'')+'</div>').join('')+(curB&&!c.done?'<p class="mut" style="font-size:2vh">J = juist · F = fout</p>':'')+'</div></div>';
+  if(c.running)actLoop();
+}
+function rFinalists(){
+  finSetup();const f=S.fin;const labels=['Volwassene','Tiener','Kleinste'];
+  stage.innerHTML='<div class="center"><div class="kick">De finalisten</div><h1>Wie wordt de Slimste Familie?</h1><div class="fclocks">'+f.ids.map((pid,i)=>{const p=S.players[pid];return'<div class="fc">'+avHTML(p)+'<div class="nm">'+esc(info(p.name).label||p.name)+'</div><div class="mut">'+labels[i]+' · '+p.score+' punten</div><div class="sec">'+Math.ceil(f.secs[pid])+'</div><div class="mut">seconden</div><button class="btn sec" data-sw="'+i+'" style="margin-top:1vh;font-size:1.6vh;padding:6px 12px">wissel</button></div>'}).join('')+'</div><p class="sub">Startseconden: 60 + voorsprong volgens leeftijd + 1 seconde per 1.000 punten. Elk gevonden antwoord kost de andere finalisten '+RD.finale.minus+' seconden. Wie op 0 staat, ligt eruit.</p></div>';
+  stage.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>finSwap(+b.dataset.sw));
+}
+function rFin(st){
+  const f=S.fin;const q=QI[st.id];
+  stage.innerHTML='<div class="fin"><div class="qhead"><span class="tp">Finale</span><span class="nr">Vraag '+nrOf()+'</span></div><div class="fclocks">'+f.ids.map(pid=>{const p=S.players[pid];return'<div class="fc '+(pid===f.active&&!f.winner?'act':'')+' '+(f.out.includes(pid)?'out':'')+'">'+avHTML(p,'sm')+'<div class="sec">'+Math.ceil(f.secs[pid])+'</div><div class="nm">'+esc(info(p.name).label||p.name)+(f.passed.includes(pid)?' · gepast':'')+'</div></div>'}).join('')+'</div>'+
+  (f.winner?'<div class="center"><div class="crown">👑</div><p class="big">'+esc(S.players[f.winner].name)+'</p><p class="sub">is De Slimste Familie 2027!</p></div>':
+  '<p class="qtext" style="text-align:center">'+esc(q.q)+'</p><div class="keys">'+q.keys.map((k,i)=>'<button class="key '+(f.found[i]?'found':'')+'" data-k="'+i+'">'+(f.found[i]?esc(k):'<span class="k">'+(i+1)+'</span>')+'</button>').join('')+'</div>'+
+  '<p class="also">Quizmaster: '+q.keys.map((k,i)=>(i+1)+'. '+esc(k)).join(' · ')+(q.also&&q.also.length?' <br>Ook goed te keuren (telt niet): '+esc(q.also.join(', ')):'')+'</p><p class="mut" style="text-align:center;font-size:2vh">S = klok start/stop · 1–5 = gevonden · P = pas · → = volgende vraag</p>')+'</div>';
+  stage.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>finFound(+b.dataset.k));
+  if(f.running)finLoop();
+}
+function rPodium(){
+  const w=S.fin&&S.fin.winner?S.players[S.fin.winner]:null;
+  stage.innerHTML='<div class="center">'+(w?'<div class="crown">👑</div>'+avHTML(w)+'<p class="big" style="margin-top:2vh">'+esc(info(w.name).label||w.name)+'</p><p class="sub">De Slimste Familie 2027. Gelukkig nieuwjaar!</p>':'<p class="big">Gelukkig nieuwjaar!</p>')+'</div><h1 style="font-size:3vh">Eindstand van alle rondes</h1>'+boardHTML(true);bindBoard();
+  confetti();
+}
+function confetti(){if(document.getElementById('cf'))return;const cv=document.createElement('canvas');cv.id='cf';cv.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:9';document.body.append(cv);const x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+  const P=Array.from({length:180},()=>({x:Math.random()*cv.width,y:-Math.random()*cv.height,v:2+Math.random()*4,r:Math.random()*6,c:RINGS[Math.floor(Math.random()*RINGS.length)]}));let n=0;
+  (function f(){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin((p.y+p.r*50)/60);x.fillStyle=p.c;x.fillRect(p.x,p.y,8,5)});if(++n<600)requestAnimationFrame(f);else cv.remove()})()}
+
+/* ---------------- setup screen ---------------- */
+function renderSetup(){
+  const loaded=!!D;let h='<div class="setup"><div class="kick">Instellingen</div><h1>De Slimste Familie</h1>';
+  h+='<div class="card"><h2>1 · De quizmap</h2>'+(loaded?'<p>✅ '+D.questions.length+' vragen geladen'+(BASE?' (van '+esc(BASE)+')':', '+Object.keys(MEDIA).length+' foto\'s en geluiden')+'.</p>':'<p>Kies de map <b>Nieuwjaarsquiz</b> op deze computer. Foto\'s en vragen blijven op je laptop; niets gaat online.</p>')+'<button class="btn" id="pick">📁 Kies de quizmap</button>'+(loaded?'':' <a class="btn sec" style="text-decoration:none;display:inline-block" href="?pak=demo/">Eerst de demo proberen</a>')+'</div>';
+  if(loaded){
+    const cnt=r=>S.steps.filter(s=>s.r===r.id&&(s.k==='q'||s.k==='act'||s.k==='fin')).length;
+    const pool=r=>D.questions.filter(q=>q.round===r.id).length;
+    h+='<div class="card"><h2>2 · De vragenset</h2><table>'+D.rounds.map(r=>'<tr><td><b>'+esc(r.title)+'</b></td><td>'+cnt(r)+' getrokken uit '+pool(r)+'</td></tr>').join('')+'</table>'+
+    (S.setMedia?'':'<p class="warn">Let op: deze set werd getrokken zonder foto\'s en geluid. Trek een nieuwe set nadat je de map hebt gekozen.</p>')+
+    '<div class="row2" style="margin-top:1.4vh"><button class="btn" id="newset">🎲 Nieuwe set vragen</button><button class="btn sec" id="rscore">Scores op nul</button><button class="btn sec" id="wipe">Alles wissen</button><button class="btn sec" id="peek">Bekijk de set</button></div><div id="peekl"></div></div>';
+    h+='<div class="card"><h2>3 · Starten</h2><p>Kamercode <b>'+S.code+'</b>. Iedereen scant straks de QR-code op de tv. <button class="btn sec" id="newroom" style="padding:6px 12px;font-size:1.6vh">Nieuwe kamercode</button></p>'+(S.step>0?'<button class="btn" id="resume">Verder waar we waren ▶</button> ':'')+'<button class="btn'+(S.step>0?' sec':'')+'" id="tolobby">Naar de lobby ▶</button></div>';
+  }
+  h+='</div>';stage.innerHTML=h;
+  $('pick').onclick=()=>$('dir').click();
+  if(!loaded)return;
+  let arm=null;const confirm2=(b,f)=>{b.onclick=()=>{if(arm===b){f();arm=null;return}arm=b;const t=b.textContent;b.textContent='Zeker? Klik nog eens';setTimeout(()=>{if(arm===b){arm=null;b.textContent=t}},3000)}};
+  confirm2($('newset'),()=>{S.seed=Math.floor(Math.random()*1e9);plist().forEach(p=>S.players[p.pid].score=0);build();save();render();syncAll()});
+  confirm2($('rscore'),()=>{plist().forEach(p=>S.players[p.pid].score=0);S.fin=null;save();render();syncAll()});
+  confirm2($('wipe'),()=>{const c=S.code;S=blank();S.code=c;onData();syncAll()});
+  confirm2($('newroom'),()=>{S.code=rc();save();startNet();render()});
+  $('peek').onclick=()=>{$('peekl').innerHTML='<table>'+S.steps.filter(s=>s.id).map(s=>{const q=QI[s.id];return'<tr><td>'+esc(RD[s.r].title.replace(/ ·.*/,''))+'</td><td>'+esc(q.topic)+'</td><td>'+esc(q.q||q.card)+'</td><td class="mut">'+esc(q.type==='mc'?q.o[q.a]:q.type==='num'?q.ans:q.keys?q.keys.join(', '):'')+'</td></tr>'}).join('')+'</table>'};
+  $('tolobby').onclick=()=>{showSetup=false;go(0)};if($('resume'))$('resume').onclick=()=>{showSetup=false;render();syncAll()};
+}
+
+/* ---------------- webcam for players without phone ---------------- */
+let camName=null,camStream=null;
+async function camFor(name){camName=name;try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});$('camv').srcObject=camStream;$('cam').style.display='flex'}catch(e){alert('Geen camera beschikbaar.')}}
+function camClose(){if(camStream)camStream.getTracks().forEach(t=>t.stop());$('cam').style.display='none'}
+$('camX').onclick=camClose;
+$('camSnap').onclick=()=>{const v=$('camv');const m=Math.min(v.videoWidth,v.videoHeight);const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');x.translate(160,0);x.scale(-1,1);x.drawImage(v,(v.videoWidth-m)/2,(v.videoHeight-m)/2,m,m,0,0,160,160);
+  const p=byName(camName);if(p){S.players[p.pid].av=c.toDataURL('image/jpeg',.82);save()}camClose();render()};
+
+/* ---------------- quizmaster remote ---------------- */
+function qmCmd(m){
+  const c=m.cmd;
+  if(c==='next')next();else if(c==='prev')prev();else if(c==='board'){showBoard=!showBoard;render()}
+  else if(c==='J')actJudge(true);else if(c==='F')actJudge(false);
+  else if(c==='S'){const st=cur();if(st.k==='act')actStart();else if(st.k==='fin')finToggle()}
+  else if(c==='P')finPass();else if(c==='K'&&typeof m.i==='number')finFound(m.i);
+  else if(c==='R'){const st=cur();if(st.k==='q'){stopMedia();playQ(QI[st.id])}}
+  if(qmPid)sendState(qmPid);
+}
+
+/* ---------------- keys & buttons ---------------- */
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;const st=cur();const k=e.key;
+  if($('help').style.display==='block'){$('help').style.display='none';return}
+  if(k===' '||k==='ArrowRight'||k==='Enter'){e.preventDefault();if(showSetup)return;if(showBoard){showBoard=false;render();return}next()}
+  else if(k==='ArrowLeft')prev();
+  else if(k==='t'||k==='T'){showBoard=!showBoard;render()}
+  else if(k==='h'||k==='H')$('help').style.display='block';
+  else if((k==='r'||k==='R')&&st.k==='q'){stopMedia();playQ(QI[st.id])}
+  else if(st.k==='act'){if(k==='s'||k==='S')actStart();if(k==='j'||k==='J')actJudge(true);if(k==='f'||k==='F')actJudge(false);
+    if(k==='k'||k==='K'){const d=document.createElement('div');d.className='secret';d.textContent=QI[st.id].card;document.body.append(d);setTimeout(()=>d.remove(),2500)}}
+  else if(st.k==='fin'){if(k==='s'||k==='S')finToggle();if(k==='p'||k==='P')finPass();if(/^[1-5]$/.test(k))finFound(+k-1)}
+  if(qmPid)sendState(qmPid);
+});
+$('cNext').onclick=()=>next();$('cPrev').onclick=()=>prev();$('cBoard').onclick=()=>{showBoard=!showBoard;render()};
+$('bH').onclick=()=>$('help').style.display='block';$('help').onclick=()=>$('help').style.display='none';
+$('bSet').onclick=()=>{showSetup=!showSetup;render()};
+setInterval(()=>{const st=cur();if(st.k==='lobby'&&!showSetup)render()},5000);
+
+/* ---------------- boot ---------------- */
+startNet();
+if(URLP.get('pak'))loadFromBase(URLP.get('pak')).catch(e=>{alert('Kon de quiz niet laden: '+e);render()});
+else{showSetup=true;render()}
+}
+</script>
+</body>
+</html>
