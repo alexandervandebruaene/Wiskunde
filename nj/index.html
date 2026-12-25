@@ -230,7 +230,7 @@ function onData(){
   QI={};D.questions.forEach(q=>QI[q.id]=q);
   RD={};D.rounds.forEach(r=>RD[r.id]=r);
   // fixed roster: phone players + kids without phone
-  D.players.forEach((p,i)=>{if(p.nophone&&!byName(p.name))S.players['np-'+p.name]={name:p.name,score:0,np:true}});
+  D.players.forEach((p,i)=>{if(p.nophone&&!byName(p.name))S.players['np-'+p.name]={name:p.name,score:p.bonus||0,np:true}});
   if(!S.steps||S.step===0||S.dv!==D.version){build();S.dv=D.version}
   save();render();
 }
@@ -261,7 +261,7 @@ function build(){
     steps.push({k:'intro',r:r.id});
     const ids=pickRound(r,R);
     if(r.id==='act'){const pool=D.questions.filter(q=>q.round==='act');let a=Math.floor(R()*2);const by={};r.actors.forEach(n=>by[n]=shuffle(pool.filter(q=>!r.levels||q.level===r.levels[n]),R));for(let i=0;i<r.count;i++){const n=r.actors[a%2];const q=by[n].shift();if(q)steps.push({k:'act',r:r.id,id:q.id,actor:n});a++}}
-    else if(r.id==='finale'){steps.push({k:'finalists',r:r.id});ids.forEach(id=>steps.push({k:'fin',r:r.id,id}))}
+    else if(r.id==='finale'){steps.push({k:'finalists',r:r.id});const fo={};['volw','tiener','kind'].forEach(l=>fo[l]=shuffle(D.questions.filter(q=>q.round==='finale'&&(q.level||'volw')===l).map(q=>q.id),R));S.finOrder=fo;for(let i=0;i<r.count;i++)steps.push({k:'fin',r:r.id})}
     else ids.forEach(id=>steps.push({k:'q',r:r.id,id}));
     if(r.id!=='finale')steps.push({k:'board',r:r.id});
   }
@@ -307,7 +307,7 @@ function onMsg(pid,m){
     if(other&&online(other)&&!m.force){sendTo(pid,{t:'taken'});return}
     const npp=S.players['np-'+m.name];if(npp&&!S.players[pid]){S.players[pid]={...npp,np:false,conn:true};delete S.players['np-'+m.name]}
     else if(other){S.players[pid]={...S.players[other.pid],conn:true};delete S.players[other.pid]} // same person, new phone: keep score
-    const p=S.players[pid]||(S.players[pid]={name:m.name,score:0});
+    const p=S.players[pid]||(S.players[pid]={name:m.name,score:info(m.name).bonus||0});
     p.name=m.name;p.conn=true;p.last=Date.now();if(m.av)p.av=m.av;if(m.ring)p.ring=m.ring;
     save();sendState(pid);if(cur().k==='lobby')render();else tickStatus();return}
   if(pid===S.qm||pid===qmPid){qmPid=pid;if(m.t==='qm')qmCmd(m);if(m.t==='join'||m.t==='alive')sendState(pid);return}
@@ -344,7 +344,7 @@ function qmState(){
   const st=cur();const o={t:'state',s:{role:'qm',k:st.k,label:stepLabel(),room:S.code}};
   if(st.k==='act'||(st.k==='intro'&&st.r==='act')){o.s.cards=S.steps.map((s,i)=>s.k==='act'?{card:QI[s.id].card,actor:s.actor,cur:i===S.step,past:i<S.step}:null).filter(Boolean)}
   if(st.k==='act'){o.s.card=QI[st.id].card;o.s.actor=st.actor;o.s.running=!!(S.cur&&S.cur.running);o.s.buzz=(S.cur&&S.cur.buzz||[]).map(pid=>S.players[pid]&&S.players[pid].name)}
-  if(st.k==='fin'&&S.fin){const q=QI[st.id];o.s.keys=q.keys;o.s.fq=q.q;o.s.also=q.also||[];o.s.found=S.fin.found;o.s.active=S.fin.active&&S.players[S.fin.active]?S.players[S.fin.active].name:null;o.s.running=S.fin.running}
+  if(st.k==='fin'&&S.fin){const q=QI[S.fin.qid]||{keys:[],q:''};o.s.keys=q.keys;o.s.fq=q.q;o.s.also=q.also||[];o.s.found=S.fin.found;o.s.active=S.fin.active&&S.players[S.fin.active]?S.players[S.fin.active].name:null;o.s.running=S.fin.running}
   if(st.k==='q'){const q=QI[st.id];o.s.q=q.q;o.s.answer=q.type==='mc'?q.o[q.a]:q.ans;o.s.revealed=!!(S.cur&&S.cur.revealed)}
   return o;
 }
@@ -352,7 +352,7 @@ function sendState(pid){if(pid===qmPid){sendTo(pid,qmState());return}sendTo(pid,
 function syncAll(){plist().forEach(p=>{if(!p.np)sendState(p.pid)});if(qmPid)sendState(qmPid)}
 function nrOf(){const st=cur();let n=0;for(let i=0;i<=S.step;i++)if(S.steps[i].r===st.r&&(S.steps[i].k==='q'||S.steps[i].k==='act'||S.steps[i].k==='fin'))n++;return n}
 function roundLen(){const st=cur();return S.steps.filter(s=>s.r===st.r&&(s.k==='q'||s.k==='act'||s.k==='fin')).length}
-function stepLabel(){const st=cur();if(!D)return'';if(st.k==='lobby')return'Lobby';if(st.k==='podium')return'Einde';if(st.k==='hl')return'Hoogtepunten';const r=RD[st.r];return r?r.title+(st.k==='q'||st.k==='act'||st.k==='fin'?' · '+nrOf()+'/'+roundLen():''):''}
+function stepLabel(){const st=cur();if(!D)return'';if(st.k==='lobby')return'Lobby';if(st.k==='podium')return'Einde';if(st.k==='hl')return'Hoogtepunten';const r=RD[st.r];return r?r.title+(st.k==='q'||st.k==='act'?' · '+nrOf()+'/'+roundLen():st.k==='fin'?' · vraag '+nrOf():''):''}
 
 /* ---------------- question flow ---------------- */
 let timerI=null;
@@ -438,10 +438,16 @@ function finSwap(i){ // cycle finalist i within the same group
 }
 function alive(){const f=S.fin;return f.ids.filter(pid=>!f.out.includes(pid))}
 function finQuestion(){
-  const st=cur(),f=S.fin;if(!f)return;if(f.qid===st.id)return;
-  f.qid=st.id;f.found=[false,false,false,false,false];f.passed=[];f.running=false;
-  const al=alive().sort((a,b)=>f.secs[a]-f.secs[b]);f.active=al[0]||null;save();
+  const f=S.fin;if(!f)return;if(f.qstep===S.step&&f.qid)return;
+  f.qstep=S.step;f.found=[false,false,false,false,false];f.passed=[];f.running=false;
+  const al=alive().sort((a,b)=>f.secs[a]-f.secs[b]);f.active=al[0]||null;f.qid=pickFin(f.active);save();
 }
+function pickFin(pid){const f=S.fin;f.used=f.used||[];
+  if(!S.finOrder){const R=rng(S.seed+7);S.finOrder={};['volw','tiener','kind'].forEach(l=>S.finOrder[l]=shuffle(D.questions.filter(q=>q.round==='finale'&&(q.level||'volw')===l).map(q=>q.id),R))}
+  const lvl=pid&&S.players[pid]?info(S.players[pid].name).group||'volw':'volw';
+  const tries=[lvl,...{kind:['tiener','volw'],tiener:['kind','volw'],volw:['tiener','kind']}[lvl]];
+  for(const l of tries){const id=(S.finOrder[l]||[]).find(x=>!f.used.includes(x));if(id){f.used.push(id);return id}}
+  f.used=[];return (S.finOrder[lvl]||[])[0]}
 let finI=null,finLast=0;
 function finToggle(){const f=S.fin;if(!f||f.winner||!f.active)return;f.running=!f.running;finLast=Date.now();save();finLoop();syncAll();render()}
 function finLoop(){clearInterval(finI);finI=setInterval(()=>{const f=S.fin;if(!f||!f.running)return clearInterval(finI);
@@ -598,12 +604,12 @@ function rAct(st){
 }
 function rFinalists(){
   finSetup();const f=S.fin;const labels=['Volwassene','Tiener','Kleinste'];
-  stage.innerHTML='<div class="center"><div class="kick">'+(RETRO?'Boss level · player select':'De finalisten')+'</div><h1>Wie wordt de Slimste Familie?</h1><div class="fclocks">'+f.ids.map((pid,i)=>{const p=S.players[pid];return'<div class="fc">'+avHTML(p)+'<div class="nm">'+esc(info(p.name).label||p.name)+'</div><div class="mut">'+labels[i]+' · '+p.score+' punten</div><div class="sec">'+Math.ceil(f.secs[pid])+'</div><div class="mut">seconden</div><button class="btn sec" data-sw="'+i+'" style="margin-top:1vh;font-size:1.6vh;padding:6px 12px">wissel</button></div>'}).join('')+'</div><p class="sub">Startseconden: 60 + voorsprong volgens leeftijd + 1 seconde per 1.000 punten. Elk gevonden antwoord kost de andere finalisten '+RD.finale.minus+' seconden. Wie op 0 staat, ligt eruit.</p></div>';
+  stage.innerHTML='<div class="center"><div class="kick">'+(RETRO?'Boss level · player select':'De finalisten')+'</div><h1>Wie wordt de Slimste Familie?</h1><div class="fclocks">'+f.ids.map((pid,i)=>{const p=S.players[pid];return'<div class="fc">'+avHTML(p)+'<div class="nm">'+esc(info(p.name).label||p.name)+'</div><div class="mut">'+labels[i]+' · '+p.score+' punten</div><div class="sec">'+Math.ceil(f.secs[pid])+'</div><div class="mut">seconden</div><button class="btn sec" data-sw="'+i+'" style="margin-top:1vh;font-size:1.6vh;padding:6px 12px">wissel</button></div>'}).join('')+'</div><p class="sub">Startseconden: 60 + 1 seconde per 1.000 punten (Renée en Benjamin begonnen met 6.000, de tieners met 3.000). Iedereen krijgt vragen op zijn eigen niveau. Elk gevonden antwoord kost de andere finalisten '+RD.finale.minus+' seconden. Wie op 0 staat, ligt eruit.</p></div>';
   stage.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>finSwap(+b.dataset.sw));
 }
 function rFin(st){
-  const f=S.fin;const q=QI[st.id];
-  stage.innerHTML='<div class="fin"><div class="qhead"><span class="tp">Finale</span><span class="nr">Vraag '+nrOf()+'</span></div><div class="fclocks">'+f.ids.map(pid=>{const p=S.players[pid];return'<div class="fc '+(pid===f.active&&!f.winner?'act':'')+' '+(f.out.includes(pid)?'out':'')+'">'+avHTML(p,'sm')+'<div class="sec">'+Math.ceil(f.secs[pid])+'</div><div class="nm">'+esc(info(p.name).label||p.name)+(f.passed.includes(pid)?' · gepast':'')+'</div></div>'}).join('')+'</div>'+
+  const f=S.fin;const q=QI[f.qid]||{q:'',keys:[]};const lv={volw:'volwassenen',tiener:'tieners',kind:'kinderen'}[q.level||'volw'];
+  stage.innerHTML='<div class="fin"><div class="qhead"><span class="tp">Finale</span><span class="nr">Vraag '+nrOf()+' · niveau '+lv+'</span></div><div class="fclocks">'+f.ids.map(pid=>{const p=S.players[pid];return'<div class="fc '+(pid===f.active&&!f.winner?'act':'')+' '+(f.out.includes(pid)?'out':'')+'">'+avHTML(p,'sm')+'<div class="sec">'+Math.ceil(f.secs[pid])+'</div><div class="nm">'+esc(info(p.name).label||p.name)+(f.passed.includes(pid)?' · gepast':'')+'</div></div>'}).join('')+'</div>'+
   (f.winner?'<div class="center">'+crownHTML()+'<p class="big">'+esc(S.players[f.winner].name)+'</p><p class="sub">is De Slimste Familie 2027!</p></div>':
   '<p class="qtext" style="text-align:center">'+esc(q.q)+'</p><div class="keys">'+q.keys.map((k,i)=>'<button class="key '+(f.found[i]?'found':'')+'" data-k="'+i+'">'+(f.found[i]?esc(k):'<span class="k">'+(i+1)+'</span>')+'</button>').join('')+'</div>'+
   '<p class="mut" style="text-align:center;font-size:2vh;margin-top:3vh">De antwoorden staan op de gsm van de quizmaster.</p>')+'</div>';
@@ -739,8 +745,8 @@ function renderSetup(){
   $('pick').onclick=()=>$('dir').click();
   if(!loaded)return;
   let arm=null;const confirm2=(b,f)=>{b.onclick=()=>{if(arm===b){f();arm=null;return}arm=b;const t=b.textContent;b.textContent='Zeker? Klik nog eens';setTimeout(()=>{if(arm===b){arm=null;b.textContent=t}},3000)}};
-  confirm2($('newset'),()=>{S.seed=Math.floor(Math.random()*1e9);plist().forEach(p=>S.players[p.pid].score=0);build();save();render();syncAll()});
-  confirm2($('rscore'),()=>{plist().forEach(p=>S.players[p.pid].score=0);S.fin=null;save();render();syncAll()});
+  confirm2($('newset'),()=>{S.seed=Math.floor(Math.random()*1e9);plist().forEach(p=>S.players[p.pid].score=info(p.name).bonus||0);build();save();render();syncAll()});
+  confirm2($('rscore'),()=>{plist().forEach(p=>S.players[p.pid].score=info(p.name).bonus||0);S.fin=null;save();render();syncAll()});
   confirm2($('wipe'),()=>{const c=S.code;S=blank();S.code=c;onData();syncAll()});
   confirm2($('newroom'),()=>{S.code=rc();save();startNet();render()});
   $('peek').onclick=()=>{$('peekl').innerHTML='<table>'+S.steps.filter(s=>s.id).map(s=>{const q=QI[s.id];return'<tr><td>'+esc(RD[s.r].title.replace(/ ·.*/,''))+'</td><td>'+esc(q.topic)+'</td><td>'+esc(q.q||q.card)+'</td><td class="mut">'+esc(q.type==='mc'?q.o[q.a]:q.type==='num'?q.ans:q.keys?q.keys.join(', '):'')+'</td></tr>'}).join('')+'</table>'};
