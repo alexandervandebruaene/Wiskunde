@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nieuwjaarsquiz – presentator</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1430;--panel:#16204a;--ink:#f3f1ea;--mute:#9aa3c7;--gold:#ffc23d;--ok:#3ddc97;--bad:#ff6b7a;--a:#e84855;--b:#2d7dd2;--c:#f9a03f;--d:#3bb273}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:2.2vh/1.35 "Lexend",system-ui,sans-serif;overflow:hidden}
+h1,h2,.num{font-family:"Archivo",sans-serif;font-stretch:112%;font-weight:800;line-height:1.02}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#stage{position:absolute;inset:0 0 7vh 0;padding:4vh 5vw;display:flex;flex-direction:column;gap:3vh}
+#bar{position:absolute;left:0;right:0;bottom:0;height:7vh;display:flex;align-items:center;gap:1vw;padding:0 2vw;background:#0a1026;border-top:1px solid #222c5a;font-size:1.8vh}
+#bar button{background:var(--panel);color:var(--ink);border:1px solid #2c3870;border-radius:1vh;padding:1vh 1.4vw}
+#bar button.main{background:var(--gold);color:#1a1300;border:0;font-weight:700}
+#bar .sp{flex:1}
+.mute{color:var(--mute)}
+</style></head><body>
+<style>
+.lobby{display:grid;grid-template-columns:1fr auto;gap:5vw;align-items:center;flex:1}
+.lobby h1{font-size:11vh;color:var(--gold)}
+.lobby .lead{font-size:3.2vh;margin-top:2vh}
+.qrbox{background:#fff;padding:2vh;border-radius:2vh;text-align:center;color:#111}
+.qrbox img{width:38vh;height:38vh;image-rendering:pixelated;display:block}
+.qrbox b{display:block;font-family:"Archivo";font-stretch:112%;font-size:6vh;letter-spacing:.3em;margin-top:1vh}
+.players{display:flex;flex-wrap:wrap;gap:1.2vh;margin-top:4vh}
+.chip{background:var(--panel);border-radius:99px;padding:1vh 2vh;font-size:2.6vh;font-weight:600;display:flex;align-items:center;gap:1vh}
+.chip i{width:1.3vh;height:1.3vh;border-radius:50%;background:var(--ok)}
+.chip.off i{background:var(--bad)}.chip.off{opacity:.55}
+.chip.done{outline:.4vh solid var(--gold)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:2vw}
+.tag{font-size:2.6vh;color:var(--gold);font-weight:700;text-transform:none}
+.q{font-size:6vh;max-width:30ch}
+.timer{font-family:"Archivo";font-stretch:112%;font-weight:800;font-size:9vh;color:var(--gold);min-width:2ch;text-align:right}
+.tbar{height:1.2vh;background:#24306a;border-radius:99px;overflow:hidden}.tbar i{display:block;height:100%;background:var(--gold);transition:width .25s linear}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:2vh;flex:1;align-content:center}
+.opt{display:flex;align-items:center;gap:2.4vh;padding:2.4vh 3vh;border-radius:2vh;font-size:4vh;font-weight:600;color:#fff;min-height:13vh;position:relative}
+.opt b{font-family:"Archivo";font-stretch:112%;font-size:6vh;flex:none;width:7vh}
+.opt .cnt{position:absolute;right:3vh;font-family:"Archivo";font-size:5vh;opacity:.9}
+.opt.wrong{opacity:.25}.opt.right{outline:.8vh solid #fff;outline-offset:-.8vh}
+.answers{display:grid;grid-template-columns:repeat(auto-fill,minmax(32vh,1fr));gap:1.4vh;align-content:start;flex:1;overflow:auto}
+.ans{background:var(--panel);border-radius:1.4vh;padding:1.6vh 2vh;display:flex;justify-content:space-between;gap:2vh;align-items:center;font-size:2.8vh;cursor:pointer;border:.4vh solid transparent}
+.ans small{color:var(--mute);font-size:2vh;display:block}
+.ans.yes{border-color:var(--ok);background:#123b34}.ans.no{opacity:.6}
+.buzzlist{display:flex;flex-direction:column;gap:1.6vh;flex:1}
+.bz{display:flex;gap:3vh;align-items:center;background:var(--panel);border-radius:1.6vh;padding:2vh 3vh;font-size:4.4vh;font-weight:700}
+.bz .num{color:var(--gold);font-size:6vh;width:6vh}
+.bz small{color:var(--mute);font-size:2.6vh;margin-left:auto;font-weight:400}
+.board{display:flex;flex-direction:column;gap:1.2vh;flex:1}
+.row{display:grid;grid-template-columns:7vh 1fr auto;align-items:center;gap:2vh;background:var(--panel);border-radius:1.4vh;padding:1.2vh 2.4vh;font-size:3.4vh}
+.row .num{color:var(--gold);font-size:4vh}
+.row .sc{font-family:"Archivo";font-stretch:112%;font-weight:800;font-size:4vh}
+.row .plus{color:var(--ok);font-size:2.6vh;margin-left:1.4vh}
+.hint{font-size:2.2vh;color:var(--mute)}
+</style>
+<div id="stage"></div>
+<div id="bar">
+  <span id="conn" class="mute">Verbinden…</span><span class="sp"></span>
+  <button id="bPrev">← Vorige</button>
+  <button id="bBoard">Tussenstand</button>
+  <button id="bNext" class="main">Volgende →</button>
+  <button id="bReset">Nieuwe kamer</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=new URLSearchParams(location.search);const local=P.get('local')==='1';
+const PLAY='https://alexandervandebruaene.github.io/Wiskunde/q/';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// ---------- demo quiz (test version) ----------
+const QUIZ=[
+ {kind:'intro',title:'Testronde',sub:'Drie proefvragen om de verbinding te testen.'},
+ {kind:'mc',tag:'Proefvraag · meerkeuze',q:'Welk dier hoort NIET thuis in Australië?',o:['Kangoeroe','Koala','Pinguïn','IJsbeer'],a:3,time:20},
+ {kind:'text',tag:'Proefvraag · typ je antwoord',q:'Hoe heet de kat van Renée?',accept:[],time:30,note:'Testvraag: de presentator klikt aan wie juist is.'},
+ {kind:'buzz',tag:'Proefvraag · buzzer',q:'Wie het eerst buzzt mag antwoorden: wat is 7 × 8?'},
+ {kind:'board',title:'Tussenstand'}
+];
+
+// ---------- state ----------
+let code=store.get('nq-room',null);if(!code){code=newCode();store.set('nq-room',code)}
+let players=store.get('nq-players',{}); // pid -> {name,score,last}
+let idx=store.get('nq-idx',0);if(idx>=QUIZ.length)idx=0;
+let phase='show'; // show | q | reveal
+let answers={};   // pid -> {v,t}
+let marks={};     // text: pid -> true
+let qStart=0,timerId=null,lastGain={};
+const conns={};   // pid -> conn
+function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ';return Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('')}
+function save(){store.set('nq-players',players);store.set('nq-idx',idx)}
+
+// ---------- transport ----------
+let peer=null,bc=null;
+function start(){
+  if(local){bc=new BroadcastChannel('nq-'+code);bc.onmessage=e=>{const d=e.data;if(d.to==='host')onMsg(d.from,d.m,null)};$('conn').textContent='Lokale testmodus · kamer '+code;return}
+  peer=new Peer('vdbq-'+code);
+  peer.on('open',()=>{$('conn').textContent='Online · kamer '+code});
+  peer.on('connection',c=>{c.on('data',m=>onMsg(m&&m.pid,m,c));c.on('close',()=>{for(const k in conns)if(conns[k]===c)delete conns[k];draw()})});
+  peer.on('disconnected',()=>{$('conn').textContent='Verbinding weg, opnieuw…';setTimeout(()=>{try{peer.reconnect()}catch(e){}},1000)});
+  peer.on('error',e=>{
+    if(e.type==='unavailable-id'){$('conn').textContent='Kamer '+code+' bezet, even wachten…';setTimeout(()=>{try{peer.destroy()}catch(x){};start()},4000)}
+    else $('conn').textContent='Fout: '+e.type;
+  });
+}
+function sendTo(pid,m){if(local){bc.postMessage({from:'host',to:pid,m});return}const c=conns[pid];if(c&&c.open)try{c.send(m)}catch(e){}}
+function onMsg(pid,m,c){
+  if(!m||!pid)return;
+  if(c)conns[pid]=c;
+  const p=players[pid];if(p)p.last=Date.now();
+  if(m.t==='join'){
+    const nm=String(m.name||'').trim().slice(0,16);if(!nm)return;
+    const clash=Object.entries(players).find(([k,v])=>k!==pid&&v.name.toLowerCase()===nm.toLowerCase());
+    if(clash){sendTo(pid,{t:'taken'});return}
+    players[pid]=Object.assign(players[pid]||{score:0},{name:nm,last:Date.now()});save();sync(pid);draw();return;
+  }
+  if(m.t==='leave'){delete players[pid];save();draw();return}
+  if(m.t==='ans'){
+    const it=QUIZ[idx];if(phase!=='q'||m.qid!==idx||!players[pid]||answers[pid])return;
+    answers[pid]={v:m.v,t:Date.now()-qStart};
+    sync(pid);draw();
+    if(it.kind==='mc'&&Object.keys(answers).length>=online().length)setTimeout(()=>{if(phase==='q'&&QUIZ[idx]===it)reveal()},600);
+  }
+}
+function online(){const now=Date.now();return Object.entries(players).filter(([k,v])=>now-(v.last||0)<12000).map(([k])=>k)}
+setInterval(()=>{for(const pid in players)sendTo(pid,{t:'ping'});if(phase!=='q')draw()},4000);
+
+// ---------- what each phone sees ----------
+function rankOf(pid){const s=Object.entries(players).sort((a,b)=>b[1].score-a[1].score);return s.findIndex(([k])=>k===pid)+1}
+function stateFor(pid){
+  const it=QUIZ[idx],p=players[pid];if(!p)return{phase:'idle'};
+  const base={score:p.score,rank:phase==='reveal'?rankOf(pid):null};
+  if(['mc','text','buzz'].includes(it.kind)&&phase!=='show'){
+    const a=answers[pid];
+    return Object.assign(base,{phase,q:{id:idx,kind:it.kind,n:(it.o||[]).length,nr:qNumber(idx)},mine:a?a.v:null,result:phase==='reveal'?(lastGain[pid]||0):null});
+  }
+  return Object.assign(base,{phase:'lobby',msg:it.kind==='board'?'Kijk naar de tussenstand op de tv.':null});
+}
+function sync(pid){if(pid)sendTo(pid,{t:'state',s:stateFor(pid)});else for(const k in players)sendTo(k,{t:'state',s:stateFor(k)})}
+function qNumber(i){return QUIZ.slice(0,i+1).filter(x=>['mc','text','buzz'].includes(x.kind)).length}
+
+// ---------- flow ----------
+function go(i){
+  clearInterval(timerId);idx=Math.max(0,Math.min(QUIZ.length-1,i));phase='show';answers={};marks={};lastGain={};save();
+  const it=QUIZ[idx];
+  if(['mc','text','buzz'].includes(it.kind)){phase='q';qStart=Date.now();if(it.time)timerId=setInterval(tick,250)}
+  sync();draw();
+}
+function tick(){const it=QUIZ[idx];const left=it.time-(Date.now()-qStart)/1000;if(left<=0){clearInterval(timerId);if(it.kind==='mc')reveal();else{phase='closed';draw()}}else drawTimer(left)}
+function reveal(){
+  clearInterval(timerId);const it=QUIZ[idx];lastGain={};
+  if(it.kind==='mc'){for(const pid in answers){const a=answers[pid];if(a.v===it.a){const g=Math.round(500+500*Math.max(0,1-a.t/(it.time*1000)));players[pid].score+=g;lastGain[pid]=g}}}
+  if(it.kind==='text'||it.kind==='buzz'){for(const pid in marks)if(marks[pid]&&players[pid]){const g=it.kind==='buzz'?500:1000;players[pid].score+=g;lastGain[pid]=g}}
+  phase='reveal';save();sync();draw();
+}
+function next(){const it=QUIZ[idx];if((phase==='q'||phase==='closed')&&['mc','text','buzz'].includes(it.kind)){reveal();return}go(idx+1)}
+
+// ---------- drawing ----------
+const stage=$('stage');
+function joinUrl(){return PLAY+'?r='+code+(local?'&local=1':'')}
+function qrImg(){try{const q=qrcode(0,'M');q.addData(joinUrl());q.make();return q.createDataURL(8,2)}catch(e){return''}}
+function chips(markDone){
+  const on=new Set(online());
+  return Object.entries(players).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([pid,p])=>'<span class="chip'+(on.has(pid)?'':' off')+(markDone&&answers[pid]?' done':'')+'"><i></i>'+esc(p.name)+'</span>').join('')||'<span class="mute">Nog niemand…</span>';
+}
+function draw(){
+  const it=QUIZ[idx];
+  if(it.kind==='intro'){
+    stage.innerHTML='<div class="lobby"><div><h1>'+esc(it.title)+'</h1><p class="lead">'+esc(it.sub)+'</p><p class="lead mute">Scan de code met je gsm of surf naar<br><b style="color:var(--ink)">'+esc(PLAY.replace('https://',''))+'</b> en typ de code.</p><div class="players">'+chips()+'</div></div><div class="qrbox"><img alt="QR-code om mee te doen" src="'+qrImg()+'"><b>'+code+'</b></div></div>';return;
+  }
+  if(it.kind==='board'){drawBoard(it.title);return}
+  const n=qNumber(idx),cnt=Object.keys(answers).length,tot=Object.keys(players).length;
+  let h='<div class="top"><span class="tag">Vraag '+n+' · '+esc(it.tag||'')+'</span><span class="timer" id="tm"></span></div><h2 class="q">'+esc(it.q)+'</h2>';
+  if(it.time)h+='<div class="tbar"><i id="tb" style="width:100%"></i></div>';
+  if(it.kind==='mc'){
+    const col=['var(--a)','var(--b)','var(--c)','var(--d)'],L='ABCD',dist=it.o.map((_,i)=>Object.values(answers).filter(a=>a.v===i).length);
+    h+='<div class="opts">'+it.o.map((o,i)=>'<div class="opt'+(phase==='reveal'?(i===it.a?' right':' wrong'):'')+'" style="background:'+col[i]+'"><b>'+L[i]+'</b>'+esc(o)+(phase==='reveal'?'<span class="cnt">'+dist[i]+'</span>':'')+'</div>').join('')+'</div>';
+    h+='<div class="hint">'+cnt+' van '+tot+' geantwoord</div><div class="players" style="margin-top:0">'+chips(true)+'</div>';
+  }else if(it.kind==='text'){
+    const list=Object.entries(answers).sort((a,b)=>a[1].t-b[1].t);
+    h+='<p class="hint">'+(phase==='reveal'?'Juist gerekend: '+Object.values(marks).filter(Boolean).length:'Klik op een antwoord om het juist te rekenen. '+cnt+' van '+tot+' binnen.')+(it.note?' · '+esc(it.note):'')+'</p>';
+    h+='<div class="answers">'+list.map(([pid,a])=>'<div class="ans'+(marks[pid]?' yes':(phase==='reveal'?' no':''))+'" data-pid="'+pid+'"><span>'+esc(a.v)+'<small>'+esc(players[pid]?players[pid].name:'?')+'</small></span><span>'+(marks[pid]?'✔':'')+'</span></div>').join('')+'</div>';
+  }else if(it.kind==='buzz'){
+    const list=Object.entries(answers).sort((a,b)=>a[1].t-b[1].t);
+    h+='<p class="hint">Klik op wie juist antwoordde. Volgende → om af te sluiten.</p><div class="buzzlist">'+list.map(([pid,a],i)=>'<div class="bz ans'+(marks[pid]?' yes':'')+'" data-pid="'+pid+'"><span class="num">'+(i+1)+'</span>'+esc(players[pid]?players[pid].name:'?')+'<small>'+(i?'+'+((a.t-list[0][1].t)/1000).toFixed(2)+' s':'eerst!')+'</small></div>').join('')+'</div>';
+  }
+  stage.innerHTML=h;
+  stage.querySelectorAll('[data-pid]').forEach(el=>el.onclick=()=>{if(phase==='reveal')return;const p=el.dataset.pid;marks[p]=!marks[p];draw()});
+  if(phase==='q'&&it.time)drawTimer(it.time-(Date.now()-qStart)/1000);
+}
+function drawTimer(left){const tm=$('tm'),tb=$('tb'),it=QUIZ[idx];if(tm)tm.textContent=Math.ceil(Math.max(0,left));if(tb)tb.style.width=Math.max(0,100*left/it.time)+'%'}
+function drawBoard(title){
+  const rows=Object.entries(players).sort((a,b)=>b[1].score-a[1].score);
+  stage.innerHTML='<h1 style="font-size:8vh;color:var(--gold)">'+esc(title||'Tussenstand')+'</h1><div class="board">'+rows.map(([pid,p],i)=>'<div class="row"><span class="num">'+(i+1)+'</span><span>'+esc(p.name)+'</span><span class="sc">'+p.score+(lastGain[pid]?'<span class="plus">+'+lastGain[pid]+'</span>':'')+'</span></div>').join('')+'</div>';
+}
+
+// ---------- controls ----------
+$('bNext').onclick=next;$('bPrev').onclick=()=>go(idx-1);
+$('bBoard').onclick=()=>{drawBoard()};
+let armed=false,armT=0;
+$('bReset').onclick=()=>{if(!armed){armed=true;$('bReset').textContent='Zeker? Klik nog eens';clearTimeout(armT);armT=setTimeout(()=>{armed=false;$('bReset').textContent='Nieuwe kamer'},3000);return}
+  armed=false;$('bReset').textContent='Nieuwe kamer';code=newCode();store.set('nq-room',code);players={};save();try{peer&&peer.destroy()}catch(e){};start();go(0)};
+document.addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowRight'){e.preventDefault();next()}if(e.key==='ArrowLeft')go(idx-1);if(e.key==='t')drawBoard()});
+start();go(idx);
+}
+</script>
+</body></html>

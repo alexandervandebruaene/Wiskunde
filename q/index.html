@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nieuwjaarsquiz</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1430;--ink:#f3f1ea;--mute:#9aa3c7;--gold:#ffc23d;--ok:#3ddc97;--bad:#ff6b7a;--a:#e84855;--b:#2d7dd2;--c:#f9a03f;--d:#3bb273}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:18px/1.4 "Lexend",system-ui,sans-serif;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+h1{font-family:"Archivo",sans-serif;font-stretch:112%;font-weight:800;line-height:1}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:10px}
+#me{font-weight:700}#sc{font-family:"Archivo";font-stretch:112%;font-weight:800;color:var(--gold);font-size:22px}
+#dot{width:12px;height:12px;border-radius:50%;background:var(--bad);display:inline-block;margin-right:6px;vertical-align:middle}
+#dot.on{background:var(--ok)}
+main{flex:1;display:flex;flex-direction:column;padding:12px 16px 24px;gap:14px;min-height:0}
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+.big{font-size:clamp(30px,9vw,52px)}
+.mute{color:var(--mute)}
+input[type=text]{width:100%;font-size:22px;padding:14px;border-radius:12px;border:2px solid #34407a;background:#141d44;color:var(--ink)}
+.btn{min-height:58px;padding:12px 22px;border-radius:14px;border:0;background:var(--gold);color:#1a1300;font-weight:700;font-size:20px;width:100%;cursor:pointer}
+.btn:disabled{opacity:.45}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+.grid button{border:0;border-radius:18px;color:#fff;font-family:"Archivo";font-stretch:112%;font-weight:800;font-size:clamp(40px,14vw,80px);cursor:pointer;transition:transform .08s}
+.grid button:active{transform:scale(.97)}
+.grid button.dim{opacity:.25}
+.grid button.pick{outline:6px solid #fff;outline-offset:-6px}
+.buzz{margin:auto;border:0;border-radius:50%;width:min(80vw,62vh);height:min(80vw,62vh);flex:none;background:radial-gradient(circle at 35% 30%,#ff8a8a,#e01e37 60%,#8c0c1f);color:#fff;font-family:"Archivo";font-stretch:112%;font-weight:800;font-size:clamp(36px,10vw,64px);box-shadow:0 12px 0 #5c0614;cursor:pointer}
+.buzz:active{transform:translateY(8px);box-shadow:0 4px 0 #5c0614}
+.res{font-size:clamp(40px,12vw,72px)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style></head><body>
+<header><span><span id="dot"></span><span id="me">Nieuwjaarsquiz</span></span><span id="sc"></span></header>
+<main id="main"><div class="center"><h1 class="big">Nieuwjaarsquiz</h1><p class="mute">Verbinden…</p></div></main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=new URLSearchParams(location.search);
+const room=(P.get('r')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const local=P.get('local')==='1';
+let name='';try{name=localStorage.getItem('nq-name')||''}catch(e){}
+let pid='';try{pid=localStorage.getItem('nq-pid')||''}catch(e){}
+if(!pid){pid=Math.random().toString(36).slice(2,10);try{localStorage.setItem('nq-pid',pid)}catch(e){}}
+let state={phase:'idle'},conn=null,lastMsg=0,myPick=null;
+const main=$('main');
+
+function send(o){if(conn&&conn.open!==false)try{conn.send(o)}catch(e){}}
+function setOnline(on){$('dot').classList.toggle('on',on)}
+
+// transport: PeerJS, or BroadcastChannel when ?local=1 (testing in one browser)
+let peer=null;
+function connect(){
+  if(!room){showNoRoom();return}
+  if(local){
+    const bc=new BroadcastChannel('nq-'+room);
+    conn={open:true,send:o=>bc.postMessage({from:pid,to:'host',m:o})};
+    bc.onmessage=e=>{const d=e.data;if(d.to===pid||d.to==='all')onMsg(d.m)};
+    hello();return;
+  }
+  if(!peer||peer.destroyed){peer=new Peer();peer.on('open',dial);peer.on('error',()=>{});peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}})}
+  else dial();
+}
+function dial(){
+  try{if(conn&&conn.close)conn.close()}catch(e){}
+  const c=peer.connect('vdbq-'+room,{reliable:true});conn=c;
+  c.on('open',()=>{if(conn!==c)return;hello()});
+  c.on('data',m=>{if(conn===c)onMsg(m)});
+  c.on('close',()=>{if(conn===c){setOnline(false)}});
+  c.on('error',()=>{});
+}
+function hello(){if(name)send({t:'join',pid,name});else render()}
+setInterval(()=>{ // watchdog: host pings every 4 s
+  if(!room)return;
+  const quiet=Date.now()-lastMsg>11000;
+  setOnline(!quiet&&!!lastMsg);
+  if(quiet&&name)connect();
+},4000);
+
+function onMsg(m){
+  lastMsg=Date.now();setOnline(true);
+  if(m.t==='ping')return;
+  if(m.t==='state'){const nq=m.s.q&&(!state.q||state.q.id!==m.s.q.id);state=m.s;if(nq){myPick=null;if(navigator.vibrate)navigator.vibrate(80)}render()}
+  if(m.t==='taken'){name='';try{localStorage.removeItem('nq-name')}catch(e){};render('Die naam is al bezet. Kies een andere.')}
+}
+
+function showNoRoom(){main.innerHTML='<div class="center"><h1 class="big">Nieuwjaarsquiz</h1><p>Scan de QR-code op de tv, of typ de code van 4 letters.</p><input id="rc" type="text" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" style="text-align:center;letter-spacing:.3em;text-transform:uppercase"><button class="btn" id="rgo">Verder</button></div>';
+  $('rgo').onclick=()=>{const v=$('rc').value.toUpperCase().replace(/[^A-Z]/g,'');if(v.length===4)location.search='?r='+v};}
+function render(msg){
+  $('me').textContent=name||'Nieuwjaarsquiz';
+  $('sc').textContent=state.score!=null?state.score+' p':'';
+  if(!name){
+    main.innerHTML='<div class="center"><h1 class="big">Wie ben jij?</h1>'+(msg?'<p class="bad">'+esc(msg)+'</p>':'')+'<input id="nm" type="text" maxlength="16" placeholder="Je voornaam" autocomplete="off"><button class="btn" id="go">Meedoen</button></div>';
+    const nm=$('nm');nm.focus();
+    $('go').onclick=()=>{const v=nm.value.trim();if(!v)return;name=v;try{localStorage.setItem('nq-name',v)}catch(e){};send({t:'join',pid,name});main.innerHTML='<div class="center"><p class="mute">Even geduld…</p></div>'};
+    nm.onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+    return;
+  }
+  const s=state,q=s.q;
+  if(s.phase==='lobby'||s.phase==='idle'||!q){
+    main.innerHTML='<div class="center"><h1 class="big">Hoi '+esc(name)+'!</h1><p class="mute">'+(s.msg?esc(s.msg):'Je doet mee. Kijk naar de tv.')+'</p><button class="btn" id="chg" style="width:auto;background:#24306a;color:var(--ink)">Niet jij? Andere naam</button></div>';
+    $('chg').onclick=()=>{send({t:'leave',pid});name='';try{localStorage.removeItem('nq-name')}catch(e){};render()};
+    return;
+  }
+  if(s.phase==='q'){
+    if(q.kind==='mc'){
+      const L='ABCDEF',col=['var(--a)','var(--b)','var(--c)','var(--d)','#9b5de5','#00bbf9'];
+      const answered=s.mine!=null||myPick!=null;const pick=s.mine!=null?s.mine:myPick;
+      main.innerHTML='<p class="mute" style="text-align:center">Vraag '+esc(q.nr)+(answered?' · antwoord verstuurd':'')+'</p><div class="grid">'+
+        Array.from({length:q.n},(_,i)=>'<button data-i="'+i+'" style="background:'+col[i]+'" class="'+(answered?(i===pick?'pick':'dim'):'')+'"'+(answered?' disabled':'')+'>'+L[i]+'</button>').join('')+'</div>';
+      main.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>{myPick=+b.dataset.i;send({t:'ans',pid,qid:q.id,v:myPick});if(navigator.vibrate)navigator.vibrate(30);render()});
+    }else if(q.kind==='text'){
+      const done=s.mine!=null||myPick!=null;
+      main.innerHTML='<div class="center"><p class="mute">Vraag '+esc(q.nr)+'</p>'+(done?'<h1 class="big">Verstuurd</h1><p class="mute">“'+esc(s.mine!=null?s.mine:myPick)+'”</p>':'<input id="tx" type="text" maxlength="60" placeholder="Typ je antwoord" autocomplete="off" autocapitalize="off"><button class="btn" id="snd">Versturen</button>')+'</div>';
+      if(!done){const tx=$('tx');tx.focus();$('snd').onclick=()=>{const v=tx.value.trim();if(!v)return;myPick=v;send({t:'ans',pid,qid:q.id,v});render()};tx.onkeydown=e=>{if(e.key==='Enter')$('snd').click()}}
+    }else if(q.kind==='buzz'){
+      const done=s.mine!=null||myPick!=null;
+      main.innerHTML=done?'<div class="center"><h1 class="big">Gebuzzd!</h1><p class="mute">Wacht op de presentator.</p></div>':'<button class="buzz" id="bz">BUZZ</button>';
+      if(!done)$('bz').onclick=()=>{myPick=1;send({t:'ans',pid,qid:q.id,v:1});if(navigator.vibrate)navigator.vibrate(150);render()};
+    }
+    return;
+  }
+  if(s.phase==='reveal'){
+    const r=s.result;
+    main.innerHTML='<div class="center">'+(r==null?'<h1 class="big">Tijd is om</h1><p class="mute">Kijk naar de tv.</p>':(r>0?'<h1 class="res ok">Juist!</h1><p class="big ok">+'+r+'</p>':'<h1 class="res bad">'+(s.mine==null?'Niet geantwoord':'Helaas')+'</h1>'))+(s.rank?'<p class="mute">Je staat '+esc(s.rank)+'e</p>':'')+'</div>';
+    return;
+  }
+}
+connect();
+}
+</script>
+</body></html>
