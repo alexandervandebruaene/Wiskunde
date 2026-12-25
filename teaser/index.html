@@ -162,10 +162,44 @@ function result(){
   mode=T[3];screen='result';musicStop(.3);setTimeout(()=>sfx(tier),250);
   app.innerHTML='<div class="center">'+(tier==='loser'?'<div class="px out red blink" style="font-size:22px">GAME OVER</div>':'')+'<div id="art"></div><div class="px out" style="font-size:14px">'+score+' / 7 JUIST</div><div class="px out t1 '+T[4]+'">'+T[0]+'<br>'+T[1]+'</div><div class="small" style="max-width:420px">'+T[2]+'</div>'+
     '<div class="row" style="margin-top:10px"><button class="btn px" id="sh">DEEL</button><button class="btn px sec" id="again">'+(tier==='loser'?'INSERT COIN':'NOG EENS')+'</button></div><div class="px out yel" style="font-size:10px;margin-top:6px">DE SLIMSTE FAMILIE · 1 JANUARI 2027</div></div>';
-  const [M,col]=ART[tier];$('art').append(sprite(M,col,tier==='herd'?230:200));
+  const [M,col]=ART[tier];$('art').append(sprite(M,col,tier==='herd'?230:200));window._last=[tier,T,M,col];
   $('again').onclick=start;
-  $('sh').onclick=()=>{const label=T[0]+' '+T[1];const txt='Ik ben '+label.toLowerCase().replace(/^./,x=>x.toUpperCase())+' ('+score+'/7) in de teaserquiz van De Slimste Familie! Kun jij beter? '+location.href.split('?')[0];
-    if(navigator.share)navigator.share({text:txt}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(txt)}}
+  $('sh').onclick=()=>shareCard(tier,T,M,col);}
+/* ---------- share card: a pixel image with the result, score and explanation ---------- */
+async function shareCard(tier,T,M,col){
+  const btn=$('sh');btn.textContent='EVEN…';
+  try{await document.fonts.load('40px PS2')}catch(e){}
+  const W2=1080,H2=1350,k=document.createElement('canvas');k.width=W2;k.height=H2;const x=k.getContext('2d');x.imageSmoothingEnabled=false;
+  // background like the result screen
+  const bgc={boss:['#5a2ea6','#ff9f1c'],herd:['#6fa8ff','#bfe0ff'],loser:['#120812','#2a2a3a']}[tier];const g=x.createLinearGradient(0,0,0,H2);g.addColorStop(0,bgc[0]);g.addColorStop(1,bgc[1]);x.fillStyle=g;x.fillRect(0,0,W2,H2);
+  if(tier==='boss')for(let n=0;n<120;n++){x.fillStyle=['#ffd23f','#ff4f8b','#3ce0c4','#fff'][n%4];x.fillRect((n*97)%W2,(n*151)%H2,12,8)}
+  if(tier==='herd'){x.fillStyle='#40c057';x.fillRect(0,H2-200,W2,200);x.fillStyle='#2f9e44';for(let n=0;n<W2;n+=24)x.fillRect(n,H2-212,8,16)}
+  if(tier==='loser'){x.fillStyle='#5a6a9a';for(let n=0;n<160;n++)x.fillRect((n*67)%W2,(n*131)%H2,4,24)}
+  // bricks
+  const bc={boss:['#ffd23f','#a07800'],herd:['#c4682d','#6b3410'],loser:['#3a3a4a','#1a1a24']}[tier];for(let bx=0;bx<W2;bx+=64){x.fillStyle=bc[0];x.fillRect(bx,H2-96,64,96);x.fillStyle=bc[1];x.fillRect(bx+60,H2-96,4,96);x.fillRect(bx,H2-64,64,4);x.fillRect(bx,H2-32,64,4);x.fillRect(bx+32,H2-64,4,32)}
+  const txt=(s2,y,size,c2)=>{x.font=size+'px PS2';x.textAlign='center';x.textBaseline='middle';const o=Math.max(4,size/8);x.fillStyle='#000';for(const [dx,dy] of [[-o,0],[o,0],[0,-o],[0,o],[-o,-o],[o,o],[-o,o],[o,-o],[0,o*1.6]])x.fillText(s2,W2/2+dx,y+dy);x.fillStyle=c2;x.fillText(s2,W2/2,y)};
+  const wrap=(s2,y,size,c2,maxW)=>{x.font=size+'px PS2';const words=s2.split(' ');let line='',lines=[];for(const w of words){const t2=line?line+' '+w:w;if(x.measureText(t2).width>maxW&&line){lines.push(line);line=w}else line=t2}lines.push(line);lines.forEach((l,n)=>txt(l,y+n*size*1.6,size,c2));return lines.length};
+  txt('DE SLIMSTE FAMILIE',90,44,'#ffd23f');txt('TEASERQUIZ',150,26,'#fff');
+  if(tier==='loser')txt('GAME OVER',225,40,'#ff3e3e');
+  // pixel sprite, big
+  const sw2=M[0].length,sh2=M.length,ps=Math.floor(Math.min(520/sw2,420/sh2));const ox=(W2-sw2*ps)/2,oy=270;
+  M.forEach((r,j)=>[...r].forEach((ch,i2)=>{if(ch!=='.'&&col[ch]){x.fillStyle=col[ch];x.fillRect(ox+i2*ps,oy+j*ps,ps,ps)}}));
+  const yS=oy+sh2*ps+70;txt(score+' / 7 JUIST',yS,40,'#fff');
+  txt(T[0],yS+95,58,tier==='loser'?'#ff3e3e':'#ffd23f');txt(T[1],yS+175,72,tier==='loser'?'#ff3e3e':'#ffd23f');
+  wrap(T[2],yS+275,24,'#fff',940);
+  txt('KUN JIJ BETER?',H2-150,30,'#fff');
+  // scanlines
+  x.fillStyle='rgba(0,0,0,.08)';for(let y=0;y<H2;y+=6)x.fillRect(0,y,W2,2);
+  const url=location.href.split('?')[0];
+  const label=(T[0]+' '+T[1]).toLowerCase().replace(/^./,c3=>c3.toUpperCase());
+  const msg='Ik ben '+label+' ('+score+'/7) in de teaserquiz van De Slimste Familie! '+T[2]+' Kun jij beter? '+url;
+  const blob=await new Promise(r=>k.toBlob(r,'image/png'));const file=new File([blob],'slimste-familie-'+tier+'.png',{type:'image/png'});
+  btn.textContent='DEEL';
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:msg});return}}catch(e){if(e&&e.name==='AbortError')return}
+  // fallback (e.g. laptop): download the image and open WhatsApp with the text
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>{location.href='https://wa.me/?text='+encodeURIComponent(msg)},600);
+}
 $('mt').onclick=musicToggle;$('mt').textContent=MUS.on?'♪ AAN':'♪ UIT';
 start();
 }
