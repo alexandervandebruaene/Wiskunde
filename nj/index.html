@@ -184,7 +184,7 @@ function onData(){
   QI={};D.questions.forEach(q=>QI[q.id]=q);
   RD={};D.rounds.forEach(r=>RD[r.id]=r);
   // fixed roster: phone players + kids without phone
-  D.players.forEach((p,i)=>{if(p.nophone){const pid='np-'+p.name;if(!S.players[pid])S.players[pid]={name:p.name,score:0,np:true}}});
+  D.players.forEach((p,i)=>{if(p.nophone&&!byName(p.name))S.players['np-'+p.name]={name:p.name,score:0,np:true}});
   if(!S.steps||S.step===0||S.dv!==D.version){build();S.dv=D.version}
   save();render();
 }
@@ -253,20 +253,21 @@ Object.values(S.players).forEach(p=>{p.conn=false});
 function onMsg(pid,m){
   if(m.t==='hello'){ // phone asks for the roster
     const taken=plist().filter(p=>!p.np&&p.pid!==pid&&online(p)).map(p=>p.name);
-    sendTo(pid,{t:'roster',names:D?D.players.filter(p=>!p.nophone).map(p=>({name:p.name,label:p.label||''})):[],qm:D?D.quizmaster:'Alex',taken});return}
+    sendTo(pid,{t:'roster',names:D?D.players.map(p=>({name:p.name,label:p.label||''})):[],qm:D?D.quizmaster:'Alex',taken});return}
   if(m.t==='join'){
     if(!D)return;
     if(m.name===D.quizmaster){S.qm=pid;S.players[pid]&&delete S.players[pid];qmPid=pid;sendState(pid);return}
     const other=plist().find(p=>p.name===m.name&&p.pid!==pid&&!p.np);
     if(other&&online(other)&&!m.force){sendTo(pid,{t:'taken'});return}
-    if(other){S.players[pid]={...S.players[other.pid],conn:true};delete S.players[other.pid]} // same person, new phone: keep score
+    const npp=S.players['np-'+m.name];if(npp&&!S.players[pid]){S.players[pid]={...npp,np:false,conn:true};delete S.players['np-'+m.name]}
+    else if(other){S.players[pid]={...S.players[other.pid],conn:true};delete S.players[other.pid]} // same person, new phone: keep score
     const p=S.players[pid]||(S.players[pid]={name:m.name,score:0});
     p.name=m.name;p.conn=true;p.last=Date.now();if(m.av)p.av=m.av;if(m.ring)p.ring=m.ring;
     save();sendState(pid);if(cur().k==='lobby')render();else tickStatus();return}
   if(pid===S.qm||pid===qmPid){qmPid=pid;if(m.t==='qm')qmCmd(m);if(m.t==='join'||m.t==='alive')sendState(pid);return}
   const p=S.players[pid];if(!p)return;
   p.last=Date.now();p.conn=true;
-  if(m.t==='leave'){delete S.players[pid];save();render();return}
+  if(m.t==='leave'){const lp=S.players[pid];delete S.players[pid];if(lp&&info(lp.name).nophone&&!byName(lp.name))S.players['np-'+lp.name]={...lp,np:true,conn:false};save();render();return}
   if(m.t==='av'){p.av=m.av;if(m.ring)p.ring=m.ring;save();if(cur().k==='lobby')render();return}
   if(m.t==='alive'){sendState(pid);return}
   if(m.t==='ans')onAnswer(pid,m);
@@ -490,7 +491,7 @@ function rLobby(){
   const ps=D.players;
   stage.innerHTML='<div class="kick">Welkom bij</div><h1>'+esc(D.title)+'</h1><div class="lob"><div class="qr"><div id="qrc"></div><div class="code">'+S.code+'</div><div style="font-size:1.8vh">Scan met je gsm-camera</div></div>'+
   '<div><div class="tiles">'+ps.map(pi=>{const p=byName(pi.name);const on=p&&online(p);
-    return'<div class="tile '+(on?'on':'')+'">'+avHTML(p||{name:pi.name})+'<div class="nm">'+esc(pi.label||pi.name)+'</div><div class="tag">'+(pi.nophone?'zonder gsm':on?'klaar!':'nog niet binnen')+'</div>'+(pi.nophone?'<button data-cam="'+esc(pi.name)+'">📸 foto</button>':'')+'</div>'}).join('')+
+    return'<div class="tile '+(on?'on':'')+'">'+avHTML(p||{name:pi.name})+'<div class="nm">'+esc(pi.label||pi.name)+'</div><div class="tag">'+(p&&p.np?'zonder toestel':on?'klaar!':'nog niet binnen')+'</div>'+(p&&p.np?'<button data-cam="'+esc(pi.name)+'">📸 foto</button>':'')+'</div>'}).join('')+
   '</div><p class="mut" style="font-size:2.2vh;margin-top:2vh">'+esc(D.quizmaster)+' presenteert. Druk op <b>Spatie</b> om te beginnen.</p></div></div>';
   const qr=qrcode(0,'M');qr.addData(qrURL());qr.make();$('qrc').innerHTML=qr.createImgTag(8,0);
   stage.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>camFor(b.dataset.cam));
