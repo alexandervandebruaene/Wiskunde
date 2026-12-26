@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1b1446">
+<title>Friends, Seinfeld of The Big Bang Theory?</title>
+<meta property="og:title" content="Friends, Seinfeld of The Big Bang Theory?">
+<meta property="og:description" content="12 vragen over drie sitcoms. Welke ken jij het best?">
+<meta property="og:image" content="https://alexandervandebruaene.github.io/Wiskunde/sitcom/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://alexandervandebruaene.github.io/Wiskunde/sitcom/"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:PS2;src:url(ps2.woff2) format('woff2')}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#1b1446;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+#world{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:0}
+.scan{position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 2px,transparent 2px 5px)}
+#app{position:relative;z-index:1;height:100%;max-width:560px;margin:0 auto;padding:12px 14px 28px;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.px{font-family:PS2;font-weight:400;letter-spacing:0}
+.out{text-shadow:3px 0 #000,-3px 0 #000,0 3px #000,0 -3px #000,3px 3px #000,-3px -3px #000,3px -3px #000,-3px 3px #000,0 5px #000}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+.t1{font-size:24px;line-height:1.4}.yel{color:#ffd23f}.red{color:#ff3e3e}.grn{color:#2ec27e}
+.blink{animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+.btn{font-family:PS2;font-size:14px;border:4px solid #000;background:#ff9f1c;color:#1b1446;padding:16px 18px;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.3);width:100%}
+.btn.sec{background:#2a2f73;color:#fff}
+#nx{position:sticky;bottom:8px;z-index:3}
+.hud{display:flex;align-items:center;gap:8px;font-size:10px;margin-bottom:10px}
+.hud .sp{flex:1}
+.coins{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:62%}.coins i{width:11px;height:11px;background:#2a2f73;border:2px solid #000;display:block}.coins i.on{background:#ffd23f}.coins i.off{background:#7a1f2b}.coins i.done{background:#b77cff}
+.timer{height:16px;border:3px solid #000;background:#2a2f73;margin-bottom:12px}
+.timer i{display:block;height:100%;background:repeating-linear-gradient(90deg,#ffd23f 0 14px,#e0a800 14px 17px);width:100%}
+.q{background:rgba(10,8,40,.8);border:4px solid #000;padding:14px;font-size:19px;font-weight:800;line-height:1.35;margin-bottom:12px;display:flex;gap:12px;align-items:flex-start}
+.q img{width:60px;height:60px;image-rendering:pixelated;flex:none;border:3px solid #000;background:#2a2f73}
+.q .k{font-family:PS2;font-size:10px;display:block;margin-bottom:8px}
+.opts{display:grid;gap:9px}
+.opt{border:4px solid #000;color:#fff;font-size:16px;font-weight:800;text-align:left;padding:12px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:inset 0 5px 0 rgba(255,255,255,.3),inset 0 -5px 0 rgba(0,0,0,.25)}
+.opt .L{font-family:PS2;font-size:12px;width:28px;height:28px;background:rgba(0,0,0,.25);display:grid;place-items:center;flex:none}
+.opt.dim{opacity:.25}.opt.good{outline:5px solid #fff;outline-offset:2px}.opt.bad{outline:5px solid #ff3e3e;outline-offset:2px}.opt.pick{outline:5px solid #fff;outline-offset:2px}
+.fact{margin-top:12px;background:rgba(255,159,28,.15);border:3px solid #000;padding:11px;font-size:14px;line-height:1.4}
+.fact b{font-family:PS2;font-size:12px;display:block;margin-bottom:6px}
+.small{font-size:13px;line-height:1.5;color:#e6e4ff;text-shadow:2px 2px #000}
+.row{display:flex;gap:10px;width:100%}
+.bars{width:100%;display:grid;gap:8px;margin-top:4px}
+.bar{display:grid;grid-template-columns:110px 1fr 38px;align-items:center;gap:8px;font-size:9px}
+.bar .tr{height:16px;border:3px solid #000;background:#2a2f73}.bar .tr i{display:block;height:100%}
+.res-art{image-rendering:pixelated;width:170px;height:170px}
+@media (max-height:780px){.q{font-size:16px;padding:11px}.opt{font-size:14px;padding:9px}.opts{gap:7px}.fact{font-size:13px}.res-art{width:130px;height:130px}}
+</style>
+</head>
+<body>
+<canvas id="world"></canvas><div class="scan"></div>
+<div id="app"></div>
+<button id="mt" class="px" style="position:fixed;right:10px;bottom:10px;z-index:10;font-size:10px;border:3px solid #000;background:#2a2f73;color:#fff;padding:8px 10px">♪ AAN</button>
+<script>
+const CFG={"id": "sitcom", "folder": "sitcom", "mode": "category", "timer": 20, "title": "Friends, Seinfeld of The Big Bang Theory?", "kicker": "TEASER 4 · WELK SITCOMTYPE BEN JIJ?", "desc": "12 vragen over drie sitcoms. Welke ken jij het best?", "intro": "Teaser 4: <b>Friends, Seinfeld of The Big Bang Theory?</b> 12 vragen door elkaar, 4 per reeks, 20 seconden per vraag. Op het einde weet je welk sitcomtype je bent.", "shareLead": "In teaser 4 van De Slimste Familie:", "questions": [{"k": "Friends", "ic": "coffee", "cat": "F", "q": "In welke stad speelt Friends zich af?", "o": ["Los Angeles", "New York", "Chicago", "Boston"], "a": 1, "f": "New York, met als vaste stek het café Central Perk."}, {"k": "Seinfeld", "ic": "soup", "cat": "S", "q": "Hoe heet de buurman van Jerry die altijd zonder kloppen binnenvalt?", "o": ["Newman", "George", "Kramer", "Puddy"], "a": 2, "f": "Kramer. Newman is de postbode die Jerry niet kan uitstaan."}, {"k": "Big Bang Theory", "ic": "atom", "cat": "B", "q": "Hoe heet de natuurkundige die een vast plekje op de zetel heeft?", "o": ["Leonard", "Sheldon", "Howard", "Raj"], "a": 1, "f": "Sheldon Cooper. Wie op zijn plek gaat zitten, krijgt een uitleg over coördinaten."}, {"k": "Seinfeld", "ic": "soup", "cat": "S", "q": "Wat is het beroep van Jerry in Seinfeld?", "o": ["Journalist", "Stand-upcomedian", "Advocaat", "Tv-presentator"], "a": 1, "f": "Stand-upcomedian, net als de echte Jerry Seinfeld."}, {"k": "Friends", "ic": "coffee", "cat": "F", "q": "Hoe heet de broer van Monica?", "o": ["Ross", "Joey", "Chandler", "Mike"], "a": 0, "f": "Ross Geller, paleontoloog."}, {"k": "Big Bang Theory", "ic": "atom", "cat": "B", "q": "Waar werkt Penny in de eerste seizoenen?", "o": ["In een boekenwinkel", "In The Cheesecake Factory", "In Central Perk", "In een stripwinkel"], "a": 1, "f": "Als serveerster in The Cheesecake Factory. De stripwinkel is die van Stuart."}, {"k": "Seinfeld", "ic": "soup", "cat": "S", "q": "Hoe heet het café waar Jerry en zijn vrienden altijd zitten?", "o": ["Central Perk", "MacLaren's", "Monk's Café", "Luke's"], "a": 2, "f": "Monk's Café. MacLaren's is van How I Met Your Mother, Luke's van Gilmore Girls."}, {"k": "Friends", "ic": "coffee", "cat": "F", "q": "Welk beroep heeft Joey?", "o": ["Kok", "Acteur", "Brandweerman", "Model"], "a": 1, "f": "Acteur, met als bekendste rol dokter Drake Ramoray."}, {"k": "Big Bang Theory", "ic": "atom", "cat": "B", "q": "Sheldon breidt steen-papier-schaar uit met hagedis en…?", "o": ["Spock", "Yoda", "Batman", "Gandalf"], "a": 0, "f": "Spock. De variant werd bedacht door Sam Kass en dankzij de reeks wereldberoemd."}, {"k": "Seinfeld", "ic": "soup", "cat": "S", "q": "Hoe noemt Jerry de strenge soepverkoper die je wegstuurt als je iets verkeerd doet?", "o": ["De Soup Nazi", "De Soep Generaal", "De Soup King", "De Kokende Kok"], "a": 0, "f": "De Soup Nazi. \"No soup for you!\""}, {"k": "Friends", "ic": "coffee", "cat": "F", "q": "Hoeveel seizoenen telt Friends?", "o": ["8", "9", "10", "12"], "a": 2, "f": "10 seizoenen, van 1994 tot 2004."}, {"k": "Big Bang Theory", "ic": "atom", "cat": "B", "q": "In welke stad wonen de wetenschappers van The Big Bang Theory?", "o": ["San Francisco", "Pasadena", "Seattle", "Boston"], "a": 1, "f": "Pasadena, in Californië, waar ze aan Caltech werken."}], "labelColors": {"Friends": "#ffd23f", "Seinfeld": "#ff9f1c", "Big Bang Theory": "#5aa9ff"}, "types": [{"key": "F", "name": "FRIENDS", "color": "#ffd23f", "art": "coffee", "title": "JIJ BENT EEN FRIENDS-TYPE", "share": "Ik ben een Friends-type ☕", "line": "Jij zit het liefst met je vrienden in de zetel van het café. Geen zorgen: they'll be there for you."}, {"key": "S", "name": "SEINFELD", "color": "#ff9f1c", "art": "soup", "title": "JIJ BENT EEN SEINFELD-TYPE", "share": "Ik ben een Seinfeld-type 🍲", "line": "Een reeks over niets, en jij weet er alles van. Jij hebt een mening over elk detail, en je krijgt geen soep."}, {"key": "B", "name": "BIG BANG", "color": "#5aa9ff", "art": "atom", "title": "JIJ BENT EEN BIG BANG-TYPE", "share": "Ik ben een Big Bang-type ⚛️", "line": "Bazinga! Jij hebt een vaste plek in de zetel en een theorie over alles. Ook over deze quiz."}], "tie": {"title": "JIJ BENT EEN SITCOMKONING", "art": "tv", "share": "Ik ben een sitcomkoning 📺", "line": "Gelijk op! Jij kijkt alles, en waarschijnlijk tegelijk."}, "none": {"title": "JIJ BENT EEN ZETELAARDAPPEL", "art": "couch", "share": "Ik ben een zetelaardappel zonder tv 🛋️", "line": "Nul op drie reeksen. Jij zit wel in de zetel, maar de tv staat uit."}, "url": "https://alexandervandebruaene.github.io/Wiskunde/sitcom/"};
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLS=['#e63946','#2a6fdb','#f2b705','#2ec27e'];
+const Q=CFG.questions;const TIME=CFG.timer||0;const MODE=CFG.mode;
+let i=0,res=[],picks=[],t0=0,timer=null,locked=false,screen='start';const app=$('app');
+
+/* ---------- sounds ---------- */
+let AC=null;const ac=()=>{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();return AC};
+let unlocked=false;function unlockAudio(){if(unlocked)return;unlocked=true;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{const sr=8000,n=sr/2,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,t)=>[...t].forEach((c,k)=>v.setUint8(o+k,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+    const el=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));el.loop=true;el.volume=.01;el.play().catch(()=>{})}catch(e){}
+  try{const a=ac();const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0)}catch(e){}}
+document.addEventListener('pointerdown',unlockAudio,{capture:true});
+const F=n=>{const N={C:0,D:2,E:4,F:5,G:7,A:9,B:11};const m=n.match(/^([A-G])(#?)(\d)$/);return 440*Math.pow(2,(N[m[1]]+(m[2]?1:0)+12*(+m[3]+1)-69)/12)};
+function sq(f,t,d,v=.06,type='square',dest){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(dest||a.destination);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+d*.85);g.gain.linearRampToValueAtTime(0,t+d);o.start(t);o.stop(t+d+.02)}
+function sw(f0,f1,t,d,v=.06){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0,t+d);o.start(t);o.stop(t+d+.02)}
+function sfx(k){try{const t=ac().currentTime+.03;
+  if(k==='start'){['C5','E5','G5','C6','E6','G6'].forEach((n,j)=>sq(F(n),t+j*.07,.07));sw(400,1600,t+.45,.25)}
+  if(k==='coin'){sq(F('C6'),t,.07);sq(F('G6'),t+.07,.25)}
+  if(k==='pick'){sq(F('E6'),t,.05,.05);sq(F('A6'),t+.05,.12,.05)}
+  if(k==='bad'){sw(500,140,t,.35)}
+  if(k==='tick'){sq(1320,t,.04,.04)}
+  if(k==='win'){[['G5',0,1],['C6',.2,1],['E6',.4,1],['G6',.6,3],['E6',1.2,1],['G6',1.4,5]].forEach(([n,d,l])=>{sq(F(n),t+d,l*.19,.07);sq(F(n)/2,t+d,l*.19,.035)});['C4','E4','G4'].forEach(n=>sq(F(n),t+1.4,1.6,.08,'triangle'))}
+  if(k==='meh'){[['E5',0],['E5',.15],['E5',.3]].forEach(([n,d])=>{for(let v=0;v<6;v++)sq(F(n)*(v%2?1.03:1),t+d+v*.02,.02,.05)});sq(F('C5'),t+.6,.3,.06);sq(F('G4'),t+.9,.5,.06)}
+  if(k==='lose'){[['G4',0,.3],['F#4',.35,.3],['F4',.7,.3],['E4',1.05,.9]].forEach(([n,d,l])=>sq(F(n),t+d,l,.07));sw(300,60,t+1.9,.6,.05)}
+  if(k==='alarm'){for(let j=0;j<6;j++)sq(j%2?660:990,t+j*.2,.18,.05)}
+}catch(e){}}
+/* music: the chiptune theme, looped */
+const MUS={on:true,playing:false,next:0,step:0,timer:null,gain:null,noise:null};try{MUS.on=localStorage.getItem('tq-music')!=='0'}catch(e){}
+const MEL=[['C5',1],['R',1],['E5',1],['G5',1],['R',1],['E5',1],['G5',1],['A5',1],['G5',2],['E5',1],['C5',1],['D5',2],['R',2],['F5',1],['R',1],['A5',1],['C6',1],['R',1],['A5',1],['C6',1],['D6',1],['C6',2],['A5',1],['F5',1],['G5',3],['R',1],['E5',1],['G5',1],['C6',1],['E6',1],['D6',1],['C6',1],['A5',1],['G5',1],['A5',1],['C6',1],['A5',1],['G5',1],['E5',2],['D5',2],['C5',1],['E5',1],['G5',1],['C6',1],['B5',1],['G5',1],['D6',2],['C6',4],['R',4]];
+const ROOTS=['C3','G2','F2','G2','C3','A2','C3','G2'];const SEQ=[];{let k=0;for(const [n,d] of MEL){SEQ.push([k,n,d]);k+=d}}const E8=.2;
+function mNoise(t,d,v){const a=ac();if(!MUS.noise){const b=a.createBuffer(1,a.sampleRate*.3,a.sampleRate),x=b.getChannelData(0);for(let k=0;k<x.length;k++)x[k]=Math.round((Math.random()*2-1)*4)/4;MUS.noise=b}const s=a.createBufferSource();s.buffer=MUS.noise;const g=a.createGain();s.connect(g);g.connect(MUS.gain);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.start(t);s.stop(t+d+.02)}
+function mKick(t){const a=ac(),o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(260,t);o.frequency.exponentialRampToValueAtTime(55,t+.1);o.connect(g);g.connect(MUS.gain);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.start(t);o.stop(t+.16)}
+function schedule(){const a=ac();while(MUS.next<a.currentTime+.25){const st=MUS.step%64,t=MUS.next,bar=Math.floor(st/8);for(const [k,n,d] of SEQ)if(k===st&&n!=='R')sq(F(n),t,d*E8*.92,.05,'square',MUS.gain);
+  sq(F(ROOTS[bar])*(st%2?2:1),t,E8*.9,.16,'triangle',MUS.gain);if(st%4===0)mKick(t);if(st%4===2)mNoise(t,.12,.08);mNoise(t+E8/2,.03,.025);MUS.step++;MUS.next+=E8}}
+function musicStart(){if(!MUS.on||MUS.playing)return;const a=ac();if(!MUS.gain){MUS.gain=a.createGain();MUS.gain.connect(a.destination)}MUS.gain.gain.cancelScheduledValues(a.currentTime);MUS.gain.gain.setValueAtTime(.0001,a.currentTime);MUS.gain.gain.linearRampToValueAtTime(.5,a.currentTime+.6);
+  MUS.playing=true;MUS.step=0;MUS.next=a.currentTime+.1;clearInterval(MUS.timer);MUS.timer=setInterval(schedule,50);schedule()}
+function musicStop(f=.4){if(!MUS.playing)return;const a=ac();MUS.playing=false;MUS.gain.gain.cancelScheduledValues(a.currentTime);MUS.gain.gain.setValueAtTime(MUS.gain.gain.value,a.currentTime);MUS.gain.gain.linearRampToValueAtTime(.0001,a.currentTime+f);setTimeout(()=>{if(!MUS.playing)clearInterval(MUS.timer)},f*1000+300)}
+function musicToggle(){MUS.on=!MUS.on;try{localStorage.setItem('tq-music',MUS.on?'1':'0')}catch(e){}const l=MUS.on?'♪ AAN':'♪ UIT';$('mt').textContent=l;const b=$('mt2');if(b)b.textContent=l;if(MUS.on){if(screen==='quiz')musicStart()}else musicStop(.2)}
+
+/* ---------- pixel world ---------- */
+const W=270,H=480,cv=$('world'),c=cv.getContext('2d');cv.width=W;cv.height=H;let mode='day';
+let rs=5;const R=()=>{rs=(rs*1103515245+12345)%2147483648;return rs/2147483648};const stars=Array.from({length:70},()=>[Math.floor(R()*W),Math.floor(R()*(H-40)),R()*6]);
+const px=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)};
+function bricks(off,a,b){const y=H-24;for(let gx=-16;gx<W+16;gx+=16){const x=gx-(((off%16)+16)%16);px(x,y,16,24,a);px(x,y,16,1,'rgba(255,255,255,.35)');px(x+15,y,1,24,b);px(x,y+8,16,1,b);px(x+8,y+8,1,8,b);px(x,y+16,16,1,b);px(x+4,y+16,1,8,b)}}
+function cloud(x,y){px(x+4,y,16,4,'#fff');px(x,y+4,28,6,'#fff');px(x+2,y+10,24,2,'#dfe9ff')}
+function hill(x,w,col){for(let k=0;k<w/2;k++){const hh=Math.round(Math.sin(k/(w/2)*Math.PI)*w*.3);px(x+k*2,H-24-hh,2,hh,col)}}
+function frame(now){const t=now/1000;
+  if(mode==='day'){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3d6fe0');g.addColorStop(1,'#8fb6ff');c.fillStyle=g;c.fillRect(0,0,W,H);const o=t*10;[[20,40],[150,90],[90,170],[230,30]].forEach(([x,y],k)=>cloud(((x-o*(.4+k*.1))%(W+60)+W+60)%(W+60)-40,y));hill(((40-o)%(W+160)+W+160)%(W+160)-120,120,'#2f9e44');hill(((200-o)%(W+160)+W+160)%(W+160)-120,90,'#40c057');bricks(o*1.4,'#c4682d','#6b3410')}
+  else if(mode==='gold'){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5a2ea6');g.addColorStop(1,'#ff9f1c');c.fillStyle=g;c.fillRect(0,0,W,H);for(let k=0;k<40;k++){const x=(k*53)%W,y=((k*97+t*40*(1+k%3))%(H+20))-20;px(x,y,3,2,['#ffd23f','#ff4f8b','#3ce0c4','#fff'][k%4])}bricks(0,'#ffd23f','#a07800')}
+  else if(mode==='rain'){c.fillStyle='#120812';c.fillRect(0,0,W,H);for(let k=0;k<80;k++){const x=(k*37)%W,y=((k*61+t*160)%(H+10))-10;px(x,y,1,6,'#5a6a9a')}bricks(0,'#3a3a4a','#1a1a24')}
+  else if(mode==='alarm'){const f=Math.floor(t*2.5)%2;c.fillStyle=f?'#3a0612':'#160208';c.fillRect(0,0,W,H);stars.forEach(([x,y,s])=>{if(Math.sin(t*5+s)>.3)px(x,y,1,1,'#ff9a9a')});bricks(0,f?'#ff3e3e':'#7a0000','#2a0008')}
+  else{c.fillStyle='#1b1446';c.fillRect(0,0,W,H);stars.forEach(([x,y,s])=>{if(Math.sin(t*3+s)>-.4)px(x,y,1,1,'#fff')});bricks(0,'#4b3a8a','#241a4a')}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* ---------- pixel art (own drawings) ---------- */
+const PAL={K:'#1a1a2e',W:'#f4f4f4',Y:'#ffd23f',O:'#ff9f1c',R:'#e63946',B:'#2a6fdb',G:'#2ec27e',D:'#6b4b2a',S:'#f2c7a0',P:'#b77cff',N:'#ff6b9a',C:'#9aa4c0',L:'#5aa9ff',E:'#2f9e44',T:'#8e2de2',A:'#3a2a1a',M:'#c0392b',V:'#e0a800',X:'#ffffff',Z:'#7a7f99',H:'#3ce0c4'};
+const ART={"soup": ["................", "....W...W.......", ".....W...W......", "....W...W.......", "................", ".KKKKKKKKKKKKKK.", ".KOOOOOOOOOOOOK.", ".KWOOOYOOOOYOWK.", "..KWWWWWWWWWWK..", "..KWWWWWWWWWWK..", "...KWWWWWWWWK...", "....KKKKKKKK....", "................", "................", "................", "................"], "tv": ["....K.....K.....", ".....K...K......", "......K.K.......", ".KKKKKKKKKKKKKK.", ".KCCCCCCCCCCCCK.", ".KCLLLLLLLLLLCK.", ".KCLHHLLLLHHLCK.", ".KCLLLLLLLLLLCK.", ".KCLLLLLLLLLLCK.", ".KCCCCCCCCCCCCK.", ".KKKKKKKKKKKKKK.", "...KK......KK...", "................", "................", "................", "................"], "atom": [".......LL.......", "......L..L......", ".LLL..L..L..LLL.", "L...LLL..LLL...L", "L.....LLLL.....L", ".L...L.YY.L...L.", "..LLL..YY..LLL..", ".L...L.YY.L...L.", "L.....LLLL.....L", "L...LLL..LLL...L", ".LLL..L..L..LLL.", "......L..L......", ".......LL.......", "................", "................", "................"], "couch": ["................", "................", "...KKKKKKKKKK...", "..KPPPPPPPPPPK..", "..KPPPPPPPPPPK..", "KKKPPPPPPPPPPKKK", "KPPKKKKKKKKKKPPK", "KPPPPPPPPPPPPPPK", "KPPPPPPPPPPPPPPK", "KKKKKKKKKKKKKKKK", ".KD..........DK.", "................", "................", "................", "................", "................"], "coffee": ["................", ".....W..W.......", "......W..W......", ".....W..W.......", "................", "..KKKKKKKKKK....", "..KWWWWWWWWKKK..", "..KWDDDDDDWK.K..", "..KWWWWWWWWK.K..", "..KWWWWWWWWKKK..", "..KWWWWWWWWK....", "...KWWWWWWK.....", "....KKKKKK......", ".KKKKKKKKKKKKK..", "..KKKKKKKKKKK...", "................"]};
+function artURL(k,big){const M=ART[k];if(!M)return'';const w=M[0].length,h=M.length;const cv2=document.createElement('canvas');cv2.width=w;cv2.height=h;const x=cv2.getContext('2d');M.forEach((r,j)=>[...r].forEach((ch,i2)=>{if(ch!=='.'&&PAL[ch]){x.fillStyle=PAL[ch];x.fillRect(i2,j,1,1)}}));return cv2.toDataURL()}
+const AC_={};const art=k=>AC_[k]||(AC_[k]=artURL(k));
+
+/* ---------- screens ---------- */
+function start(){mode='day';screen='start';$('mt').style.display='';
+  app.innerHTML='<div class="center"><div class="px out t1 yel">DE SLIMSTE<br>FAMILIE</div><div class="px out yel" style="font-size:12px">'+esc(CFG.kicker)+'</div><img src="og.png" alt="" style="width:100%;max-width:420px;border:4px solid #000;image-rendering:pixelated"><div class="small" style="max-width:420px">'+CFG.intro+'</div><button class="btn px" id="go">▶ PRESS START</button><div class="small" style="font-size:12px">🔊 Geluid aan? Het spel heeft muziek.</div></div>';
+  $('go').onclick=()=>{sfx('start');screen='quiz';setTimeout(musicStart,700);i=0;res=[];picks=[];setTimeout(ask,350)}}
+function hud(){return'<div class="hud px out"><span>'+(i+1)+'/'+Q.length+'</span><button class="px" id="mt2" style="font-size:9px;border:3px solid #000;background:#2a2f73;color:#fff;padding:4px 6px">'+(MUS.on?'♪ AAN':'♪ UIT')+'</button><span class="sp"></span><span class="coins">'+Q.map((_,k)=>'<i class="'+(MODE==='personality'?(k<i?'done':''):(res[k]===true?'on':res[k]===false?'off':''))+'"></i>').join('')+'</span></div>'}
+function bindMt2(){const b=$('mt2');if(b)b.onclick=musicToggle}
+function ask(){mode='night';locked=false;const q=Q[i];$('mt').style.display='none';
+  const lab=q.k?'<span class="k" style="color:'+(CFG.labelColors&&CFG.labelColors[q.k]||'#ffd23f')+'">'+esc(q.k.toUpperCase())+'</span>':'';
+  app.innerHTML=hud()+(TIME?'<div class="timer"><i id="tb"></i></div>':'')+'<div class="q">'+(q.ic?'<img src="'+art(q.ic)+'">':'')+'<div>'+lab+esc(q.q)+'</div></div><div class="opts">'+q.o.map((o,k)=>'<div class="opt" data-k="'+k+'" style="background:'+COLS[k]+'"><span class="L">'+'ABCD'[k]+'</span>'+esc(o)+'</div>').join('')+'</div><div id="after"></div>';
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));bindMt2();app.scrollTop=0;
+  clearInterval(timer);if(TIME){t0=performance.now();let last=null;timer=setInterval(()=>{const left=TIME-(performance.now()-t0)/1000;const tb=$('tb');if(tb)tb.style.width=Math.max(0,left/TIME*100)+'%';const s=Math.ceil(left);if(s<=5&&s>0&&s!==last){last=s;sfx('tick')}if(left<=0)answer(-1)},100)}}
+function answer(k){if(locked)return;locked=true;clearInterval(timer);const q=Q[i];
+  if(MODE==='personality'){picks[i]=k;sfx('pick');app.querySelectorAll('.opt').forEach((b,j)=>b.classList.add(j===k?'pick':'dim'));setTimeout(()=>{i++;if(i<Q.length)ask();else result()},420);return}
+  const ok=k===q.a;res[i]=ok;sfx(ok?'coin':'bad');app.querySelectorAll('.opt').forEach((b,j)=>b.classList.add(j===q.a?'good':j===k?'bad':'dim'));app.querySelector('.hud').outerHTML=hud();bindMt2();
+  $('after').innerHTML='<div class="fact"><b class="'+(ok?'grn':'red')+'">'+(ok?'+1 MUNT!':k<0?'TE LAAT!':'MIS!')+'</b>'+esc(q.f||'')+'</div><button class="btn px" id="nx">'+(i<Q.length-1?'VOLGENDE ▶':'UITSLAG ▶')+'</button>';
+  $('nx').onclick=()=>{i++;if(i<Q.length)ask();else result()};setTimeout(()=>{const n=$('nx');if(n)n.scrollIntoView({behavior:'smooth',block:'end'})},120)}
+
+/* ---------- outcome per mode ---------- */
+function outcome(){
+  if(MODE==='personality'){const cnt={};picks.forEach((k,qi)=>{if(k<0)return;const t=Q[qi].p[k];cnt[t]=(cnt[t]||0)+1});
+    const order=CFG.types.map(t=>t.key);const best=order.slice().sort((a,b)=>(cnt[b]||0)-(cnt[a]||0)||order.indexOf(a)-order.indexOf(b))[0];
+    const T=CFG.types.find(t=>t.key===best);return{title:T.title,sub:T.sub||'',line:T.line,art:T.art,bg:'gold',snd:'win',bars:CFG.types.map(t=>[t.name,(cnt[t.key]||0),Q.length,t.color]),score:null,tag:T.share}}
+  const score=res.filter(Boolean).length;
+  if(MODE==='score'){const T=CFG.tiers.find(t=>score>=t.min);return{title:T.title,sub:T.sub||'',line:T.line,art:T.art,bg:T.bg,snd:T.snd,score,tag:T.share}}
+  if(MODE==='category'){const cnt={},tot={};Q.forEach((q,qi)=>{tot[q.cat]=(tot[q.cat]||0)+1;if(res[qi])cnt[q.cat]=(cnt[q.cat]||0)+1});
+    const order=CFG.types.map(t=>t.key);const mx=Math.max(...order.map(k=>cnt[k]||0));const tops=order.filter(k=>(cnt[k]||0)===mx);
+    let T;if(mx===0)T=CFG.none;else if(tops.length>1)T=CFG.tie;else T=CFG.types.find(t=>t.key===tops[0]);
+    return{title:T.title,sub:T.sub||'',line:T.line,art:T.art,bg:mx===0?'rain':'gold',snd:mx===0?'lose':'win',score,bars:CFG.types.map(t=>[t.name,cnt[t.key]||0,tot[t.key],t.color]),tag:T.share}}
+  if(MODE==='gaps'){const cnt={},tot={};Q.forEach((q,qi)=>{tot[q.cat]=(tot[q.cat]||0)+1;if(res[qi])cnt[q.cat]=(cnt[q.cat]||0)+1});
+    const cats=Object.keys(tot);const ratio=k=>(cnt[k]||0)/tot[k];const sorted=cats.slice().sort((a,b)=>ratio(a)-ratio(b));const worst=sorted.filter(k=>ratio(k)===ratio(sorted[0]));
+    const days=Math.max(0,Math.ceil((new Date(CFG.deadline)-new Date())/864e5));
+    if(score===Q.length)return{title:CFG.perfect.title,sub:'',line:CFG.perfect.line,art:CFG.perfect.art,bg:'gold',snd:'win',score,bars:sorted.slice(0,12).map(k=>[k,cnt[k]||0,tot[k],'#2ec27e']),tag:CFG.perfect.share};
+    const wl=worst.slice(0,3);return{title:'GROOTSTE GAT:',sub:wl.join(' + ').toUpperCase(),line:CFG.gapLine.replace('{n}',days).replace('{s}',days===1?'':'en'),art:CFG.gapArt,bg:'alarm',snd:'alarm',score,bars:sorted.slice(0,12).map(k=>[k,cnt[k]||0,tot[k],ratio(k)===0?'#ff3e3e':ratio(k)<1?'#ffd23f':'#2ec27e']),tag:'Mijn grootste kennisgat: '+wl.join(' + ')+'.',worst:wl,days}}
+}
+function barsHTML(b){return'<div class="bars">'+b.map(([n,v,m,col])=>'<div class="bar px out"><span style="text-align:left">'+esc(n)+'</span><span class="tr"><i style="width:'+(m?v/m*100:0)+'%;background:'+col+'"></i></span><span>'+v+'/'+m+'</span></div>').join('')+'</div>'}
+let OUT=null;
+function result(){$('mt').style.display='';screen='result';musicStop(.3);OUT=outcome();mode=OUT.bg;setTimeout(()=>sfx(OUT.snd),250);
+  app.innerHTML='<div class="center">'+(OUT.bg==='alarm'?'<div class="px out red blink" style="font-size:16px">⏰ HAAST JE!</div>':'')+'<img class="res-art" src="'+art(OUT.art)+'">'+(OUT.score!=null?'<div class="px out" style="font-size:13px">'+OUT.score+' / '+Q.length+' JUIST</div>':'')+
+    '<div class="px out t1 yel">'+esc(OUT.title)+'</div>'+(OUT.sub?'<div class="px out '+(OUT.bg==='alarm'?'red':'yel')+'" style="font-size:15px;line-height:1.5">'+esc(OUT.sub)+'</div>':'')+'<div class="small" style="max-width:440px">'+esc(OUT.line)+'</div>'+(OUT.bars?barsHTML(OUT.bars):'')+
+    '<div class="row" style="margin-top:6px"><button class="btn px" id="sh">DEEL</button><button class="btn px sec" id="again">NOG EENS</button></div><div class="px out yel" style="font-size:10px">DE SLIMSTE FAMILIE · 1 JANUARI 2027</div></div>';
+  $('again').onclick=start;$('sh').onclick=shareCard}
+
+/* ---------- share card ---------- */
+async function shareCard(){const btn=$('sh');btn.textContent='EVEN…';try{await document.fonts.load('40px PS2')}catch(e){}
+  const W2=1080,H2=1350,k=document.createElement('canvas');k.width=W2;k.height=H2;const x=k.getContext('2d');x.imageSmoothingEnabled=false;
+  const bg={gold:['#5a2ea6','#ff9f1c'],rain:['#120812','#2a2a3a'],alarm:['#3a0612','#120208'],night:['#1b1446','#2b2f86']}[OUT.bg]||['#1b1446','#2b2f86'];
+  const g=x.createLinearGradient(0,0,0,H2);g.addColorStop(0,bg[0]);g.addColorStop(1,bg[1]);x.fillStyle=g;x.fillRect(0,0,W2,H2);
+  for(let n=0;n<110;n++){x.fillStyle=OUT.bg==='gold'?['#ffd23f','#ff4f8b','#3ce0c4','#fff'][n%4]:'rgba(255,255,255,.5)';x.fillRect((n*97)%W2,(n*151)%H2,OUT.bg==='gold'?12:4,OUT.bg==='gold'?8:4)}
+  for(let bx=0;bx<W2;bx+=64){x.fillStyle=OUT.bg==='gold'?'#ffd23f':'#4b3a8a';x.fillRect(bx,H2-80,64,80);x.fillStyle='#1a1a2e';x.fillRect(bx+60,H2-80,4,80);x.fillRect(bx,H2-54,64,4);x.fillRect(bx,H2-28,64,4)}
+  const txt=(s,y,size,col)=>{x.font=size+'px PS2';x.textAlign='center';x.textBaseline='middle';const o=Math.max(4,size/8);x.fillStyle='#000';for(const [dx,dy] of [[-o,0],[o,0],[0,-o],[0,o],[-o,-o],[o,o],[-o,o],[o,-o],[0,o*1.6]])x.fillText(s,W2/2+dx,y+dy);x.fillStyle=col;x.fillText(s,W2/2,y)};
+  const wrap=(s,y,size,col,maxW)=>{x.font=size+'px PS2';const words=s.split(' ');let line='',lines=[];for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}lines.push(line);lines.forEach((l,n)=>txt(l,y+n*size*1.6,size,col));return lines.length*size*1.6};
+  txt('DE SLIMSTE FAMILIE',70,42,'#ffd23f');txt(CFG.kicker,124,22,'#fff');
+  const im=new Image();im.src=art(OUT.art);await new Promise(r=>{im.onload=r;im.onerror=r});const ps=Math.floor(Math.min(300/im.width,300/im.height));x.drawImage(im,(W2-im.width*ps)/2,170,im.width*ps,im.height*ps);
+  let y=170+im.height*ps+50;if(OUT.score!=null){txt(OUT.score+' / '+Q.length+' JUIST',y,34,'#fff');y+=70}
+  y+=wrap(OUT.title,y,50,'#ffd23f',980)+6;if(OUT.sub)y+=wrap(OUT.sub,y,34,OUT.bg==='alarm'?'#ff3e3e':'#ffd23f',980)+10;y+=wrap(OUT.line,y,22,'#fff',960)+20;
+  if(OUT.bars){const rh=Math.max(30,Math.min(46,Math.floor((H2-160-y)/OUT.bars.length)));const show=OUT.bars.slice(0,Math.min(OUT.bars.length,Math.floor((H2-160-y)/rh)));show.forEach(([n,v,m,col],j)=>{const yy=y+j*rh;x.font='20px PS2';x.textAlign='left';x.fillStyle='#fff';x.fillText(n,90,yy+12);x.fillStyle='#000';x.fillRect(470,yy-4,420,Math.min(32,rh-6));x.fillStyle='#2a2f73';x.fillRect(474,yy,412,Math.min(24,rh-14));x.fillStyle=col;x.fillRect(474,yy,412*(m?v/m:0),Math.min(24,rh-14));x.textAlign='right';x.fillStyle='#fff';x.fillText(v+'/'+m,990,yy+12)})}
+  txt(OUT.bg==='alarm'?'HAAST JE! DE TIJD TIKT!':'KUN JIJ BETER?',H2-120,28,OUT.bg==='alarm'?'#ff3e3e':'#fff');x.fillStyle='rgba(0,0,0,.08)';for(let yy=0;yy<H2;yy+=6)x.fillRect(0,yy,W2,2);
+  const url=location.href.split('?')[0];const msg=CFG.shareLead+' '+OUT.tag+' '+(OUT.score!=null?'('+OUT.score+'/'+Q.length+') ':'')+'Kun jij beter? '+url;
+  const blob=await new Promise(r=>k.toBlob(r,'image/png'));const file=new File([blob],CFG.id+'-resultaat.png',{type:'image/png'});btn.textContent='DEEL';
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:msg});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>{location.href='https://wa.me/?text='+encodeURIComponent(msg)},600)}
+$('mt').onclick=musicToggle;$('mt').textContent=MUS.on?'♪ AAN':'♪ UIT';
+window.__dbg={get out(){return OUT}};
+start();
+}
+</script>
+</body>
+</html>
